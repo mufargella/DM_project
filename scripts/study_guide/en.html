@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Study Guide - Student Risk Project (English)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================ COVER -->
+<div class="cover">
+  <div class="kicker">AIE323 DATA MINING · PROJECT 3 · TEAM STUDY GUIDE</div>
+  <h1>Student Academic Performance<br>&amp; Risk Analysis</h1>
+  <div class="sub">Everything about our project, explained simply,<br>mapped to the rubric so we know what earns each mark.</div>
+  <table>
+    <tr><th>Rubric part</th><th class="num">Marks</th></tr>
+    <tr><td>Core project (8 criteria)</td><td class="num">30</td></tr>
+    <tr><td>Bonus (AI assistant + What-if + integration)</td><td class="num">+5</td></tr>
+    <tr><td><b>Maximum</b></td><td class="num"><b>35 / 30</b></td></tr>
+  </table>
+  <div class="links">
+    Live app: <b>https://student-risk-aie323.streamlit.app</b><br>
+    Code: <b>https://github.com/boudy2005/DM_project</b>
+  </div>
+</div>
+
+<!-- ============================================================ HOW TO USE -->
+<section class="chapter">
+<h1>How to use this guide</h1>
+<p>Every one of us will be asked <b>individual questions about the whole project</b>, not only the part we built. This guide is written so that anyone on the team can explain any part in simple words.</p>
+<ul>
+  <li><b>Chapter 1–3</b>: the big picture, the words you must know, and the tools we used.</li>
+  <li><b>Chapter 4</b>: the rubric table with marks. Read this to know what the TA is checking.</li>
+  <li><b>Chapters 5–15</b>: one chapter per rubric item. Each has: <i>what is required</i> → <i>what we did</i> → <i>numbers to remember</i> → <i>how to say it</i> → <i>likely questions</i>.</li>
+  <li><b>Chapter 16–18</b>: code map, one-page cheat sheet, and things you must <b>not</b> say.</li>
+</ul>
+<p>Boxes you will see:</p>
+<div class="box say"><span class="t">Say it like this</span>A short sentence you can use in the discussion.</div>
+<div class="box num-box"><span class="t">Numbers to remember</span>The key results. The TA likes exact numbers.</div>
+<div class="box warn"><span class="t">Watch out</span>A common trap or a wrong claim to avoid.</div>
+<div class="box idea"><span class="t">Simple idea</span>A plain explanation of a technical concept.</div>
+
+<h2>Contents</h2>
+<ol class="toc">
+  <li>The project in one minute</li>
+  <li>Words you must know (glossary)</li>
+  <li>Tools and libraries we used</li>
+  <li>The rubric: marks and where each one is</li>
+  <li>Data understanding &amp; EDA (4 marks)</li>
+  <li>Preprocessing &amp; feature engineering (4 marks)</li>
+  <li>Data mining algorithms &amp; implementation (6 marks)</li>
+  <li>Evaluation, tuning &amp; interpretation (4 marks)</li>
+  <li>Deployment &amp; the web app (6 marks)</li>
+  <li>Limitations &amp; future improvements (2 marks)</li>
+  <li>Report, repository &amp; documentation (1 mark)</li>
+  <li>Individual understanding &amp; discussion (3 marks)</li>
+  <li>Bonus 1: Smart AI assistant (1.5 marks)</li>
+  <li>Bonus 2: What-if simulator (1.5 marks)</li>
+  <li>Bonus integration &amp; testing (2 marks)</li>
+  <li>Code map: which file does what</li>
+  <li>One-page cheat sheet</li>
+  <li>Things NOT to say</li>
+</ol>
+</section>
+
+<!-- ============================================================ 1 -->
+<section class="chapter">
+<h1>1. The project in one minute</h1>
+<p><b>The problem.</b> A school wants to know, as early as possible, which students are likely to <b>fail</b>, so teachers can help them before it is too late.</p>
+<p><b>The data.</b> The UCI "Student Performance" dataset: real students from two Portuguese secondary schools (2005–2006). For each student we know background (age, family, parents' education), habits (study time, going out, alcohol), school history (past failures, absences) and three grades: <b>G1</b> (first period), <b>G2</b> (second period) and <b>G3</b> (final grade, from 0 to 20). Pass mark = 10.</p>
+<p><b>What we built</b> (three data mining tasks + an app):</p>
+<ol>
+  <li><b>Classification</b>: put each student into a risk level: <b>High</b> (G3 0–9, fails), <b>Medium</b> (10–13), <b>Low</b> (14–20).</li>
+  <li><b>Regression</b>: predict the exact final grade G3 (a number).</li>
+  <li><b>Clustering</b>: find natural groups of students by behaviour (without using grades).</li>
+  <li><b>Web app</b> (Streamlit, deployed online) that uses the real trained models, explains each prediction, and has the two bonus features: an <b>AI assistant</b> and a <b>what-if simulator</b>.</li>
+</ol>
+<p><b>Two scenarios.</b> We trained every model twice:</p>
+<ul>
+  <li><b>Early warning</b>: no grades at all, so it works on the first day of the year. Harder, less accurate (macro-F1 0.53).</li>
+  <li><b>Mid-year</b>: also uses G1 and G2. Much more accurate (macro-F1 0.84) but only available later.</li>
+</ul>
+<div class="box say"><span class="t">Say it like this</span>"We predict which students are at risk of failing using the UCI Student Performance data. We have two versions: an early-warning model that uses only background and habits, and a mid-year model that also uses the first two grades. We also predict the exact grade, find four behaviour groups with clustering, and deployed everything in a Streamlit app with an AI assistant and a what-if simulator."</div>
+<div class="box num-box"><span class="t">Numbers to remember</span>
+1,044 records (395 Math + 649 Portuguese) · 662 different students · risk mix: High 22%, Medium 50%, Low 28% · train 835 / test 209 · early macro-F1 0.533 vs baseline 0.222 · mid-year macro-F1 0.842 · grade error (RMSE) 1.25 points at mid-year · 4 clusters · 37 automated tests.</div>
+<div class="box warn"><span class="t">Watch out</span>Our predictions are <b>statistics, not judgments</b>. The app says this on every page. Never say "the model knows this student will fail" or "alcohol causes failure".</div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="chapter">
+<h1>2. Words you must know (glossary)</h1>
+<h2>General</h2>
+<table>
+<tr><th style="width:27%">Word</th><th>Simple meaning</th></tr>
+<tr><td><b>Feature / attribute</b></td><td>One column of input information, e.g. <code>studytime</code>, <code>failures</code>.</td></tr>
+<tr><td><b>Target</b></td><td>What we want to predict: <code>G3</code> (regression) or <code>risk_level</code> (classification).</td></tr>
+<tr><td><b>Classification</b></td><td>Predict a <i>category</i> (High / Medium / Low).</td></tr>
+<tr><td><b>Regression</b></td><td>Predict a <i>number</i> (G3 from 0 to 20).</td></tr>
+<tr><td><b>Clustering</b></td><td>Find groups of similar students <i>without</i> telling the algorithm the answer (unsupervised).</td></tr>
+<tr><td><b>Supervised / unsupervised</b></td><td>Supervised = we have the correct answer during training (classification, regression). Unsupervised = no answer (clustering).</td></tr>
+<tr><td><b>Baseline</b></td><td>The dumbest possible model (always say "Medium", or always predict the average grade). A real model must beat it.</td></tr>
+<tr><td><b>Train / test split</b></td><td>Train on 80% of the data; keep 20% hidden and test on it at the end, like a final exam the model never saw.</td></tr>
+<tr><td><b>Overfitting</b></td><td>The model memorises the training data and does badly on new data.</td></tr>
+<tr><td><b>Data leakage</b></td><td>Information from the test set (or from the future) sneaks into training, so results look better than they really are.</td></tr>
+<tr><td><b>Cross-validation (CV)</b></td><td>Split the training data into 5 parts; train on 4, test on 1, repeat 5 times, average. A fair score without touching the test set.</td></tr>
+<tr><td><b>Hyperparameter</b></td><td>A setting we choose before training (number of trees, depth...). <b>Tuning</b> = trying many settings to find the best.</td></tr>
+<tr><td><b>Pipeline</b></td><td>A chain of steps (clean → encode → scale → model) saved as one object, so the exact same steps run in training and in the app.</td></tr>
+<tr><td><b>One-hot encoding</b></td><td>Turn a text category into 0/1 columns. <code>Mjob = teacher</code> becomes <code>Mjob_teacher = 1</code>.</td></tr>
+<tr><td><b>Scaling (standardisation)</b></td><td>Put numbers on the same scale (mean 0, std 1) so a big-number column does not dominate.</td></tr>
+<tr><td><b>Imbalanced classes</b></td><td>Classes of different sizes (Medium 50% vs High 22%). The model may ignore the small class.</td></tr>
+</table>
+
+<h2>Metrics (how we measure models)</h2>
+<table>
+<tr><th style="width:27%">Metric</th><th>Simple meaning</th></tr>
+<tr><td><b>Accuracy</b></td><td>% of predictions that are correct. Misleading with imbalance: always saying "Medium" already gives 50%.</td></tr>
+<tr><td><b>Confusion matrix</b></td><td>Table of actual class vs predicted class. Shows <i>which</i> mistakes happen.</td></tr>
+<tr><td><b>Recall</b> (for High)</td><td>Of all students who really failed, how many did we catch? <b>Most important for us</b>: missing a failing student is the worst error.</td></tr>
+<tr><td><b>Precision</b> (for High)</td><td>Of all students we flagged as High, how many really failed? (false alarms lower it)</td></tr>
+<tr><td><b>F1</b></td><td>One number combining precision and recall (their harmonic mean).</td></tr>
+<tr><td><b>Macro-F1</b></td><td>Average F1 over the 3 classes, each class counts equally. <b>Our main metric</b> because it punishes ignoring the small High class.</td></tr>
+<tr><td><b>Balanced accuracy</b></td><td>Average recall of the 3 classes.</td></tr>
+<tr><td><b>ROC-AUC</b></td><td>How well the model <i>ranks</i> students from risky to safe. 0.5 = random, 1.0 = perfect.</td></tr>
+<tr><td><b>RMSE</b></td><td>Typical size of the grade error, in grade points. Lower is better.</td></tr>
+<tr><td><b>MAE</b></td><td>Average absolute grade error.</td></tr>
+<tr><td><b>R²</b></td><td>How much of the grade variation the model explains. 0 = no better than the average, 1 = perfect.</td></tr>
+<tr><td><b>Silhouette score</b></td><td>How well-separated the clusters are (−1 to 1). Higher = clearer groups.</td></tr>
+<tr><td><b>ARI</b></td><td>Agreement between two clusterings (1 = identical). We used it to check K-Means against Ward.</td></tr>
+</table>
+
+<div class="box idea"><span class="t">Simple idea: recall and precision with our real numbers</span>
+Early-warning model, test set: 46 students really failed (High). The model caught 25 of them, so <b>recall = 25/46 = 0.54</b>. The model flagged 54 students as High, and 25 of them were right, so <b>precision = 25/54 = 0.46</b>.<br>
+Mid-year model: caught 40 of 46, so <b>recall = 0.87</b>.</div>
+<div class="box idea"><span class="t">Simple idea: why the baseline macro-F1 is 0.222</span>
+The baseline always says "Medium". It is right for 104 of 209 test students (accuracy 0.498), so it looks "50% good". But F1 for High and Low is 0 because it never predicts them. Medium's F1 is 0.665, and (0.665 + 0 + 0) / 3 = <b>0.222</b>. That is why we use macro-F1 and not accuracy.</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="chapter">
+<h1>3. Tools and libraries we used</h1>
+<table>
+<tr><th style="width:22%">Tool</th><th>What we used it for</th></tr>
+<tr><td><b>Python 3.12</b></td><td>The programming language of the whole project.</td></tr>
+<tr><td><b>pandas</b></td><td>Loading the CSV files, combining them, cleaning, group statistics (tables of data).</td></tr>
+<tr><td><b>NumPy</b></td><td>Fast maths on arrays (used inside everything).</td></tr>
+<tr><td><b>scikit-learn</b></td><td>The core data mining library: pipelines, encoding, scaling, all models (Logistic Regression, Random Forest, Gradient Boosting, SVM, k-NN, Ridge, K-Means, Ward), cross-validation, GridSearchCV, metrics, PCA, feature selection, permutation importance.</td></tr>
+<tr><td><b>SciPy</b></td><td>Scientific functions (used by scikit-learn, and for the dendrogram).</td></tr>
+<tr><td><b>Matplotlib &amp; Seaborn</b></td><td>The static charts in the notebooks and the report (the 30 figures).</td></tr>
+<tr><td><b>Plotly</b></td><td>The interactive charts inside the web app (hover, zoom).</td></tr>
+<tr><td><b>Streamlit</b></td><td>Building the web app in pure Python, and hosting it free on Streamlit Community Cloud.</td></tr>
+<tr><td><b>joblib</b></td><td>Saving the trained pipelines to files (<code>models/*.joblib</code>) and loading them in the app.</td></tr>
+<tr><td><b>Anthropic SDK (Claude)</b></td><td>Optional: lets Claude understand assistant questions. Without an API key the assistant still works with its own rule-based engine.</td></tr>
+<tr><td><b>Jupyter notebooks</b></td><td>The 5 notebooks that show the full workflow with outputs (nbformat / nbconvert run them automatically).</td></tr>
+<tr><td><b>pytest</b></td><td>37 automated tests that check the project works.</td></tr>
+<tr><td><b>ReportLab, python-pptx</b></td><td>Building the PDF report and the PowerPoint slides from code, so the numbers always match the results.</td></tr>
+<tr><td><b>Git &amp; GitHub</b></td><td>Version control and the public repository.</td></tr>
+</table>
+<div class="box say"><span class="t">Say it like this</span>"scikit-learn did the data mining, pandas handled the data, Streamlit is the web app, Plotly makes its charts interactive, and joblib saves the trained pipelines so the app uses exactly the models we evaluated."</div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="chapter">
+<h1>4. The rubric: marks and where each one is</h1>
+<p>The project is graded out of <b>30</b>, plus up to <b>5 bonus marks</b>. This table shows what the TA checks and where our evidence is.</p>
+<table>
+<tr><th style="width:24%">Criterion</th><th class="num">Marks</th><th style="width:38%">What gets full marks</th><th>Where it is in our project</th></tr>
+<tr><td><b>Data understanding &amp; EDA</b></td><td class="num">4</td><td>Describe source, attributes, types, target; ≥ 10 charts, each with a written interpretation.</td><td>Notebook 01 (13 figures), report §2–3</td></tr>
+<tr><td><b>Preprocessing &amp; feature engineering</b></td><td class="num">4</td><td>Missing values, duplicates, outliers, encoding, scaling; prevent leakage; justify everything; new features; compare feature selection.</td><td>Notebook 02, <code>features.py</code>, <code>data.py</code>, report §4</td></tr>
+<tr><td><b>Algorithms &amp; implementation</b></td><td class="num">6</td><td>≥ 3 algorithms including a baseline, justified. For Project 3: classification, regression, clustering.</td><td>Notebooks 03–04, <code>modeling.py</code>, <code>clustering.py</code>, report §5, §7</td></tr>
+<tr><td><b>Evaluation, tuning &amp; interpretation</b></td><td class="num">4</td><td>Suitable metrics, tuning, comparison, error analysis, important factors, ≥ 5 insights.</td><td>Notebook 03 §3–6, notebook 04 §5, report §6, §8</td></tr>
+<tr><td><b>Deployment &amp; functioning app</b></td><td class="num">6</td><td>Public link, real models, manual entry + CSV upload, interactive charts, explanations, input validation, disclaimer.</td><td><code>streamlit_app.py</code>, <code>app_pages/</code>, live URL</td></tr>
+<tr><td><b>Limitations &amp; future work</b></td><td class="num">2</td><td>≥ 3 limitations, ≥ 3 improvements, each with why / how / how to test, prioritised.</td><td>Notebook 04 §6, report §11, slides 17–18</td></tr>
+<tr><td><b>Report, repository &amp; docs</b></td><td class="num">1</td><td>Clean notebooks, organised GitHub, README, requirements, concise PDF report.</td><td>README, <code>reports/</code>, <code>docs/</code></td></tr>
+<tr><td><b>Individual understanding</b></td><td class="num">3</td><td>Every member understands the whole project; 3–5 min demo video.</td><td>This guide, <code>docs/TEAM_STUDY_GUIDE.md</code>, <code>docs/DEMO_SCRIPT.md</code></td></tr>
+<tr><td><b>Total core</b></td><td class="num"><b>30</b></td><td colspan="2"></td></tr>
+<tr><td><b>Bonus 1: AI assistant</b></td><td class="num">1.5</td><td>Assistant connected to real data/models; accurate answers; ≥ 3 questions verified.</td><td><code>assistant.py</code>, app page, notebook 05</td></tr>
+<tr><td><b>Bonus 2: What-if</b></td><td class="num">1.5</td><td>Sliders/selections, runs the real model, original vs modified charts, ≥ 3 scenarios explained.</td><td><code>service.py</code>, <code>app_pages/whatif.py</code>, notebook 05</td></tr>
+<tr><td><b>Bonus integration &amp; testing</b></td><td class="num">2</td><td>Both features tested, interpreted and inside the deployed app.</td><td>37 tests, report §10, demo</td></tr>
+<tr><td><b>Total bonus</b></td><td class="num"><b>5</b></td><td colspan="2"></td></tr>
+</table>
+<div class="box warn"><span class="t">Watch out</span>The rubric says: <i>"A deployed interface without functioning model integration does not satisfy the deployment requirement."</i> Our app loads the real saved models, and a test proves it reproduces the exact test scores. Also, <b>individual grades can differ</b>: each of us is graded on our own understanding.</div>
+</section>
+
+<!-- ============================================================ 5 EDA -->
+<section class="chapter">
+<h1>5. Data understanding &amp; EDA <span class="marks">4 marks</span></h1>
+<h2>What is required</h2>
+<p>Describe the dataset (source, attributes, data types, target) and make <b>at least 10 meaningful charts with written interpretations</b> (distributions, correlations, patterns).</p>
+<h2>What we did</h2>
+<ul>
+  <li><b>Source</b>: UCI Machine Learning Repository #320 (Cortez &amp; Silva, 2008), free licence CC BY 4.0. Data came from school reports and questionnaires.</li>
+  <li><b>Two files</b>: <code>student-mat.csv</code> (Math, 395 rows) and <code>student-por.csv</code> (Portuguese, 649 rows). We <b>combined</b> them into 1,044 rows and added a <code>subject</code> column.</li>
+  <li><b>Attributes</b>: 30 inputs = 17 categorical (yes/no answers, school, sex, parents' jobs...) + 13 numbers/ordinal scales (age, study time 1–4, going out 1–5, absences...) + the 3 grades G1, G2, G3 (0–20).</li>
+  <li><b>Attribute groups</b>: demographic (school, sex, age, address, family size), family (parents' education and jobs, family relations), academic (study time, failures, absences, school support, higher-education plans), lifestyle (going out, free time, alcohol, romantic, internet, health).</li>
+  <li><b>Targets</b>: <code>G3</code> for regression; <code>risk_level</code> (from G3) for classification.</li>
+  <li><b>Identity analysis</b>: 382 students appear in <b>both</b> files. We rebuilt a <code>student_id</code> from 13 attributes, so we found <b>662 different students</b>. This matters for leakage (chapter 6).</li>
+  <li><b>13 figures</b> in notebook 01, each with a written interpretation.</li>
+</ul>
+<figure><img src="../../reports/figures/fig01_g3_distribution.png"><figcaption>G3 distribution: Math is harder (mean 10.4 vs 11.9, pass rate 67% vs 85%). Note the spike at G3 = 0.</figcaption></figure>
+<h2>The most important findings (know at least 5)</h2>
+<ol>
+  <li><b>Class balance</b>: High 22%, Medium 50%, Low 28%. High risk is twice as common in Math (33%) as in Portuguese (15%).</li>
+  <li><b>G3 = 0 means probable dropout</b>: 53 records have a final grade of 0. All of them have 0 recorded absences and a normal G1, so they likely stopped coming or skipped the exam. We kept them as real failures.</li>
+  <li><b>Grades dominate</b>: correlation of G3 with G2 is 0.95 and with G1 is 0.88. That is why we built two scenarios (with and without grades).</li>
+  <li><b>Without grades</b>, the strongest signal is <b>past failures</b> (correlation −0.41), then mother's education (+0.24), study time and father's education (+0.19), and alcohol (−0.15 to −0.17).</li>
+  <li><b>Failures</b>: pass rate 85% with no past failure, 52% after one, about 30% after three.</li>
+  <li><b>Higher-education plans</b>: students who don't want university pass only 48% of the time, vs 81%.</li>
+  <li><b>Absences</b> are very skewed (median 2, max 75), and zero absences is not the best: students with 1–4 absences pass more often (zero is mixed with dropouts).</li>
+  <li><b>Going out</b> has an inverted-U shape; <b>alcohol</b> goes down steadily with grades; <b>school support</b> goes with <i>lower</i> grades (because support is given to weak students).</li>
+</ol>
+<figure class="small"><img src="../../reports/figures/fig05_failures.png"><figcaption>Past failures vs final grade and risk mix: the clearest early signal.</figcaption></figure>
+<div class="box say"><span class="t">Say it like this</span>"We combined the Math and Portuguese files into 1,044 records. EDA showed three key things: grades G1 and G2 almost determine G3, past failures are the strongest early signal, and the 53 zero grades are probably dropouts. Math is clearly harder: its pass rate is 67% versus 85%."</div>
+<h2>Likely questions</h2>
+<div class="qa"><div class="q">Why did you combine the two files?</div><div class="a">More data (1,044 instead of 395 or 649) and one model for both subjects. The <code>subject</code> column lets the model learn that Math is harder.</div></div>
+<div class="qa"><div class="q">Were there missing values or duplicates?</div><div class="a">No missing values and no exact duplicates. One small issue: G1/G2 in the Math file were stored as text, so we converted them to integers.</div></div>
+<div class="qa"><div class="q">What correlation did you use, and why?</div><div class="a">Spearman, because many attributes are ordinal scales (1–5) and it captures monotonic relations without assuming a straight line.</div></div>
+<div class="qa"><div class="q">Why are there students with G3 = 0?</div><div class="a">53 records. All have 0 absences recorded and a normal G1, so they likely dropped out or missed the final exam. We kept them because they are real failures, the most important cases to catch.</div></div>
+</section>
+
+<!-- ============================================================ 6 PREP -->
+<section class="chapter">
+<h1>6. Preprocessing &amp; feature engineering <span class="marks">4 marks</span></h1>
+<h2>What is required</h2>
+<p>Handle missing values, duplicates, outliers, encoding and scaling; <b>prevent data leakage</b>; <b>justify every decision</b>; propose new features; compare feature selection/reduction methods. Project 3 specifically: <b>create defensible grade categories and explain the thresholds</b>.</p>
+
+<h2>6.1 Cleaning and outliers</h2>
+<ul>
+  <li><b>Missing values</b>: none. We still keep a <code>SimpleImputer</code> in the pipeline as a safety net for CSV files users upload.</li>
+  <li><b>No rows removed.</b></li>
+  <li><b>Absences</b>: 54 outliers by the IQR rule, but they are realistic (a student can miss many days), so we kept them and used <code>log1p</code> (log of 1 + x), which reduced the skew from 3.74 to 0.17.</li>
+  <li><b>G3 = 0</b>: kept (real failures, see chapter 5). <b>Age 20–22</b> (14 rows): valid, kept.</li>
+</ul>
+
+<h2>6.2 Risk categories (the thresholds)</h2>
+<table>
+<tr><th>Risk level</th><th>G3 range</th><th>Share</th><th>Why this cut</th></tr>
+<tr><td><b>High</b></td><td class="num">0 – 9</td><td class="num">22%</td><td>Below 10/20 = official fail in Portugal</td></tr>
+<tr><td><b>Medium</b></td><td class="num">10 – 13</td><td class="num">50%</td><td>Passed but weak (Erasmus grades D–C)</td></tr>
+<tr><td><b>Low</b></td><td class="num">14 – 20</td><td class="num">28%</td><td>Good to excellent (Erasmus grades B–A)</td></tr>
+</table>
+<div class="box idea"><span class="t">Simple idea</span>We did not invent the cuts. We used the <b>real pass mark (10)</b> and the <b>Erasmus grading scale</b> that the dataset's authors themselves used. We rejected "tertiles" (three equal-size groups) because they would be different for Math and Portuguese and would ignore the real pass rule.</div>
+
+<h2>6.3 Data leakage prevention (very likely question!)</h2>
+<p>Leakage = the model accidentally "sees" the answers. We did <b>five things</b> against it:</p>
+<ol>
+  <li><b>Grouped split by student</b>: 382 students are in both files. If the same student's Math record is in training and their Portuguese record is in testing, the model "recognises" them and the score is fake. So we split by <code>student_id</code>: <b>no student is in both train and test</b>. The split is also stratified (same risk mix in both): 835 train / 209 test.</li>
+  <li><b>All preprocessing inside a Pipeline</b>: scaling, encoding, feature engineering are learned <b>only from training data</b>, never from test data.</li>
+  <li><b>Grouped cross-validation</b> (5 folds) for comparing and tuning models.</li>
+  <li><b>The test set is used only once</b>, at the very end. We never chose a model by looking at test scores.</li>
+  <li><b>G1/G2 excluded from the early-warning model</b>, because at the start of the year they don't exist yet.</li>
+</ol>
+<div class="box warn"><span class="t">Be honest about this result</span>We tested a naive (ungrouped) CV against grouped CV: 0.838 vs 0.843, practically the same. So leakage between subjects did not inflate the score much here. We still keep grouping because it <i>guarantees</i> the test is on unseen students. Say this openly; it shows we checked.</div>
+
+<h2>6.4 Encoding and scaling</h2>
+<ul>
+  <li><b>One-hot encoding</b> for nominal and yes/no attributes. Yes/no becomes a single 0/1 column (<code>drop="if_binary"</code>). Unknown categories in uploads are ignored instead of crashing (<code>handle_unknown="ignore"</code>).</li>
+  <li><b>Standard scaling</b> for numbers and ordinal scales. Needed for Logistic Regression, SVM and k-NN (they use distances or weights); trees don't care, but it doesn't hurt.</li>
+  <li>Result: <b>31 raw inputs → 51 model features</b> in the early-warning model.</li>
+</ul>
+
+<h2>6.5 Feature engineering (new features we created)</h2>
+<table>
+<tr><th style="width:30%">New feature</th><th>How it is computed</th><th style="width:30%">Why</th></tr>
+<tr><td><code>alc_weekly</code></td><td>(5 × workday alcohol + 2 × weekend alcohol) / 7</td><td>One weekly alcohol level</td></tr>
+<tr><td><code>parent_edu_max</code></td><td>max(mother's education, father's education)</td><td>The more educated parent</td></tr>
+<tr><td><code>support_total</code></td><td>school support + family support + paid classes</td><td>Total help received</td></tr>
+<tr><td><code>social_score</code></td><td>going out + free time</td><td>Overall social activity</td></tr>
+<tr><td><code>log_absences</code></td><td>log(1 + absences)</td><td>Fixes the skew</td></tr>
+<tr><td><code>study_social_ratio</code></td><td>study time / going out</td><td>Balance between study and social life</td></tr>
+<tr><td><code>any_failure</code></td><td>1 if failures ≥ 1</td><td>Even one failure matters a lot</td></tr>
+<tr><td><code>grade_trend</code> (mid-year)</td><td>G2 − G1</td><td>Is the student improving or dropping?</td></tr>
+<tr><td><code>grade_avg</code> (mid-year)</td><td>(G1 + G2) / 2</td><td>Overall level so far</td></tr>
+</table>
+<p>Effect: macro-F1 <b>0.548 → 0.562</b> and High recall 0.58 → 0.62. A modest gain (smaller than the fold-to-fold variation), so we describe it honestly as "small but consistent".</p>
+
+<h2>6.6 Feature selection / reduction comparison</h2>
+<p>We compared 8 variants with grouped CV on the early-warning model:</p>
+<table>
+<tr><th>Variant</th><th>Type</th><th class="num"># features</th><th class="num">CV macro-F1</th></tr>
+<tr><td>All features (no engineering)</td><td>-</td><td class="num">44</td><td class="num">0.548</td></tr>
+<tr><td><b>All + engineered (chosen)</b></td><td>-</td><td class="num">51</td><td class="num"><b>0.562</b></td></tr>
+<tr><td>SelectKBest mutual information, k = 10</td><td>Filter</td><td class="num">10</td><td class="num">0.485</td></tr>
+<tr><td>SelectKBest mutual information, k = 20</td><td>Filter</td><td class="num">20</td><td class="num">0.538</td></tr>
+<tr><td>RFE with Logistic Regression, k = 15</td><td>Wrapper</td><td class="num">15</td><td class="num">0.507</td></tr>
+<tr><td>ExtraTrees importance (median)</td><td>Embedded</td><td class="num">26</td><td class="num">0.536</td></tr>
+<tr><td>PCA 95% variance</td><td>Projection</td><td class="num">29</td><td class="num">0.523</td></tr>
+<tr><td>PCA 10 components</td><td>Projection</td><td class="num">10</td><td class="num">0.481</td></tr>
+</table>
+<div class="box idea"><span class="t">Simple idea: the 3 families of feature selection</span>
+<b>Filter</b>: score each feature alone (e.g. mutual information) and keep the best k. Fast.<br>
+<b>Wrapper</b>: train a model, drop the weakest feature, repeat (RFE). Slower, model-specific.<br>
+<b>Embedded</b>: the model itself gives importances while training (trees), keep the important ones.<br>
+<b>PCA</b> is not selection but <b>reduction</b>: it builds new combined features. It needed 29 of 51 components to keep 95% of the information, so it did not compress much.</div>
+<p><b>Conclusion</b>: no selection method beat the full engineered set, so <b>no selector is used in the final model</b>. That is a valid, evidence-based decision.</p>
+
+<div class="box say"><span class="t">Say it like this</span>"Thresholds come from the official pass mark and the Erasmus scale, not from us. To prevent leakage we split by student, so no student is in both train and test, and we put all preprocessing in a pipeline fitted only on training folds. We engineered 7 features (9 in mid-year), and compared 8 feature selection variants. None beat the full set, so we kept all features."</div>
+
+<h2>Likely questions</h2>
+<div class="qa"><div class="q">Why didn't you remove the outliers?</div><div class="a">They are real: absences up to 75 are possible, and G3 = 0 are real failures. Removing them would hide exactly the students we want to catch. We used log1p on absences instead.</div></div>
+<div class="qa"><div class="q">Why scale if you use trees?</div><div class="a">We compare 6 algorithms; LR, SVM and k-NN need scaling. Trees are not affected, so one shared pipeline is fine.</div></div>
+<div class="qa"><div class="q">What is the difference between feature selection and PCA?</div><div class="a">Selection keeps some original columns (still interpretable). PCA creates new mixed columns (less interpretable). We tried both.</div></div>
+</section>
+
+<!-- ============================================================ 7 ALGOS -->
+<section class="chapter">
+<h1>7. Data mining algorithms &amp; implementation <span class="marks">6 marks</span></h1>
+<h2>What is required</h2>
+<p>At least 3 suitable algorithms <b>including a baseline</b>, with justification. For Project 3: compare ≥ 3 classifiers for risk, build a regression model for G3, and use clustering for behaviour groups.</p>
+<h2>What we did</h2>
+<p>We used <b>7 classifiers</b> (baseline + 6), <b>4 regressors</b> (baseline + 3) and <b>2 clustering algorithms</b>, each trained in both scenarios. We picked them from <b>different families</b> so the comparison is meaningful.</p>
+
+<h2>7.1 Classification: each algorithm in one line</h2>
+<table>
+<tr><th style="width:22%">Algorithm</th><th>How it works (simple)</th><th style="width:26%">Why we included it</th></tr>
+<tr><td><b>Baseline (Dummy)</b></td><td>Always predicts the most common class ("Medium").</td><td>The minimum to beat.</td></tr>
+<tr><td><b>Logistic Regression</b></td><td>Gives each feature a weight, adds them up, turns the sum into a probability.</td><td>Linear, simple, interpretable.</td></tr>
+<tr><td><b>Decision Tree</b></td><td>A sequence of yes/no questions ("failures ≥ 1?" → "higher = no?" → High).</td><td>Easy to explain as rules.</td></tr>
+<tr><td><b>Random Forest</b></td><td>Hundreds of trees, each on a random sample of rows and features; they vote.</td><td>Bagging: stable, robust to noise.</td></tr>
+<tr><td><b>Gradient Boosting</b> (HistGB)</td><td>Trees built one after another; each new tree fixes the errors of the previous ones.</td><td>Boosting: usually strongest on tables.</td></tr>
+<tr><td><b>SVM (RBF kernel)</b></td><td>Finds the boundary with the widest margin between classes; RBF lets the boundary curve.</td><td>Kernel method, different family.</td></tr>
+<tr><td><b>k-NN</b></td><td>Looks at the k most similar students and takes the majority class.</td><td>Instance-based, similarity.</td></tr>
+</table>
+<div class="box idea"><span class="t">Handling imbalance</span>We used <code>class_weight="balanced"</code>: mistakes on the small High class cost more during training. We did <b>not</b> use SMOTE, because SMOTE creates fake students by mixing values, giving impossible answers like "study time 2.37" on a 1–4 scale.</div>
+
+<h2>7.2 Regression (predict G3)</h2>
+<ul>
+  <li><b>Baseline</b>: always predict the average grade.</li>
+  <li><b>Ridge Regression</b>: linear regression with a penalty on large weights (avoids overfitting).</li>
+  <li><b>Random Forest Regressor</b> (chosen in both modes) and <b>Gradient Boosting Regressor</b>.</li>
+</ul>
+
+<h2>7.3 Clustering (behaviour groups)</h2>
+<ul>
+  <li><b>K-Means</b>: choose k centres, assign each student to the nearest centre, move centres to the mean, repeat until stable.</li>
+  <li><b>Ward hierarchical (agglomerative)</b>: start with each student alone, repeatedly merge the two closest groups; gives a tree (dendrogram). Used to <b>double-check</b> K-Means.</li>
+  <li>Input: <b>17 behaviour features only</b> (study time, failures, absences, going out, free time, alcohol ×2, family relations, health, travel time, activities, romantic, higher, school support, family support, paid classes, internet). <b>No grades and no demographics</b>, so groups describe <i>behaviour</i>, and we can then check their grades afterwards.</li>
+</ul>
+<table>
+<tr><th>Group (k = 4)</th><th class="num">Share</th><th class="num">Mean G3</th><th class="num">High risk</th><th>What makes it different</th></tr>
+<tr><td><b>Focused mainstream</b></td><td class="num">57%</td><td class="num">12.2</td><td class="num">15%</td><td>Low alcohol, all want higher education</td></tr>
+<tr><td><b>School-supported learners</b></td><td class="num">11%</td><td class="num">10.5</td><td class="num">25%</td><td>All receive school support, study more</td></tr>
+<tr><td><b>Social / high-alcohol</b></td><td class="num">24%</td><td class="num">10.7</td><td class="num">27%</td><td>More alcohol, more going out, more absences</td></tr>
+<tr><td><b>Disengaged</b></td><td class="num">9%</td><td class="num">8.3</td><td class="num">52%</td><td>No higher-education plans, more failures, little study</td></tr>
+</table>
+<figure class="small"><img src="../../reports/figures/fig28_clusters_pca_risk.png"><figcaption>The four groups on a PCA map, and the risk mix of each group.</figcaption></figure>
+<p><b>Choosing k = 4</b>: we tried several k with the elbow method, silhouette, Davies-Bouldin, and agreement with Ward. k = 4 had the best K-Means silhouette (0.124), the same as Ward (0.124), and strong agreement with Ward (ARI 0.68).</p>
+
+<h2>7.4 How it is implemented (code)</h2>
+<ul>
+  <li><code>studentrisk/data.py</code>: loads both CSVs, builds <code>student_id</code> and risk labels, makes the grouped split.</li>
+  <li><code>studentrisk/features.py</code>: the <code>FeatureEngineer</code> step and the preprocessing pipeline.</li>
+  <li><code>studentrisk/modeling.py</code>: all models, grouped CV, GridSearch, evaluation, feature-selection study.</li>
+  <li><code>studentrisk/clustering.py</code>: clustering, choosing k, naming groups.</li>
+  <li><code>studentrisk/train.py</code>: runs everything end to end (~4 min) and saves models + results.</li>
+</ul>
+<div class="box say"><span class="t">Say it like this</span>"We compared a baseline with six classifiers from different families: linear, a single tree, bagging, boosting, a kernel method and nearest neighbours. For grade prediction we used Ridge, Random Forest and Gradient Boosting against a mean baseline. For clustering we used K-Means on behaviour features only, and checked it with Ward hierarchical clustering. That gave four groups, whose High-risk rates range from 15% to 52%."</div>
+<h2>Likely questions</h2>
+<div class="qa"><div class="q">Why so many algorithms?</div><div class="a">Each family makes different assumptions. Comparing them shows the result is not an accident of one method, and the baseline proves the models really learned something.</div></div>
+<div class="qa"><div class="q">The silhouette is only 0.12. Isn't that bad?</div><div class="a">It means behaviour is a continuum, not separate boxes. We say so openly. The groups are still useful summaries: a second algorithm (Ward) agrees with them (ARI 0.68), and their outcomes are very different (15% vs 52% High risk).</div></div>
+<div class="qa"><div class="q">Why not use grades in clustering?</div><div class="a">We wanted groups based on behaviour that a school can act on. Grades are the outcome; we use them afterwards to check which groups are risky.</div></div>
+</section>
+
+<!-- ============================================================ 8 EVAL -->
+<section class="chapter">
+<h1>8. Evaluation, tuning &amp; interpretation <span class="marks">4 marks</span></h1>
+<h2>What is required</h2>
+<p>Suitable metrics, hyperparameter tuning, comparing approaches, error analysis, important factors, and <b>at least 5 evidence-based, actionable insights</b>.</p>
+
+<h2>8.1 Tuning</h2>
+<p><b>GridSearchCV</b> with grouped, stratified 5-fold CV, optimising macro-F1, for 4 models (LR, RF, GB, SVM) in both modes. Examples of the best settings: Gradient Boosting (early) learning_rate 0.03, max_depth 3; Random Forest (mid-year) 600 trees, max_depth 10.</p>
+<p><b>How we chose the final model (on CV only, never on test)</b>: models within 0.01 macro-F1 of the best count as a tie (that is about half the fold-to-fold variation). Ties are broken by <b>High-risk recall</b>, because missing a failing student is the costliest error.</p>
+<p>Chosen: <b>Gradient Boosting</b> (early warning) and <b>Random Forest</b> (mid-year).</p>
+
+<h2>8.2 Final results on the hidden test set (209 unseen students)</h2>
+<table>
+<tr><th>Model</th><th class="num">Accuracy</th><th class="num">Macro-F1</th><th class="num">High recall</th><th class="num">High precision</th><th class="num">ROC-AUC</th></tr>
+<tr><td>Baseline</td><td class="num">0.498</td><td class="num">0.222</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">0.500</td></tr>
+<tr><td><b>Early: Gradient Boosting</b></td><td class="num">0.536</td><td class="num"><b>0.533</b></td><td class="num">0.543</td><td class="num">0.463</td><td class="num">0.721</td></tr>
+<tr><td><b>Mid-year: Random Forest</b></td><td class="num">0.842</td><td class="num"><b>0.842</b></td><td class="num">0.870</td><td class="num">0.741</td><td class="num">0.960</td></tr>
+</table>
+<table>
+<tr><th>Grade regression (G3)</th><th class="num">RMSE</th><th class="num">MAE</th><th class="num">R²</th><th class="num">Within ±2 points</th></tr>
+<tr><td>Mean baseline</td><td class="num">3.81</td><td class="num">2.84</td><td class="num">0.00</td><td class="num">50%</td></tr>
+<tr><td>Early: Random Forest</td><td class="num">3.18</td><td class="num">2.38</td><td class="num">0.30</td><td class="num">54%</td></tr>
+<tr><td>Mid-year: Random Forest</td><td class="num"><b>1.25</b></td><td class="num">0.86</td><td class="num"><b>0.89</b></td><td class="num">93%</td></tr>
+</table>
+<figure class="small"><img src="../../reports/figures/fig19_confusion_early.png"><figcaption>Early-warning confusion matrix: mistakes are almost always between neighbouring classes (High↔Medium, Medium↔Low).</figcaption></figure>
+
+<h2>8.3 Threshold analysis</h2>
+<p>By default the model says "High" when High is the most likely class. If we instead flag a student when P(High) ≥ 0.30, recall rises from <b>54% to 65%</b> (precision 0.42); at 0.20, recall is <b>87%</b> (precision 0.36). Because the action is cheap (a supportive talk with the student), a school should prefer catching more students even with more false alarms. The what-if page has a slider for this.</p>
+<figure class="small"><img src="../../reports/figures/fig20_threshold_early.png"><figcaption>ROC / precision-recall curves, and recall vs precision as the flag threshold moves.</figcaption></figure>
+
+<h2>8.4 Error analysis: who does the model miss?</h2>
+<ul>
+  <li>21 of the 46 failing test students are missed at the default threshold.</li>
+  <li><b>95%</b> of those missed had <b>no past failure</b>, and 90% want higher education: they <b>look normal at the start of the year</b>.</li>
+  <li>Most failed narrowly (G3 7–9); only 3 were G3 = 0 dropouts.</li>
+  <li>80% of the correctly caught students had past failures.</li>
+  <li>Math is harder to predict (error rate 53% vs 43%).</li>
+  <li>For regression, G3 = 0 dropouts produce the biggest errors.</li>
+</ul>
+<div class="box idea"><span class="t">Why is early warning only 0.53?</span>The questionnaire describes background and habits. What happens <b>during</b> the year (illness, motivation, family problems) is not in the data. Once G1/G2 arrive, they capture that, which is why mid-year jumps to 0.84. This is a limitation of the data, not a bug.</div>
+
+<h2>8.5 Important factors (interpretation)</h2>
+<ul>
+  <li><b>Permutation importance</b> (global): shuffle one feature's values in the test set and measure how much macro-F1 drops. Big drop = important feature. It works for any model.</li>
+  <li><b>Early model</b>: failures dominate, then school, sex, mother's education, school support, subject, higher-education plans, alcohol.</li>
+  <li><b>Mid-year model</b>: G2 and G1 dominate.</li>
+  <li><b>Local explanations</b> (one student, in the app): each input is reset to a typical value (median or most common) and we measure how much P(High) or the predicted grade changes. The bars show what pushes <i>this</i> student's risk up or down.</li>
+</ul>
+<figure class="small"><img src="../../reports/figures/fig21_importance_early.png"><figcaption>Permutation importance, early-warning model.</figcaption></figure>
+
+<h2>8.6 The 8 actionable insights (rubric asks for ≥ 5)</h2>
+<table>
+<tr><th class="num">#</th><th>Finding (evidence)</th><th>Action for the school</th></tr>
+<tr><td class="num">1</td><td>Past failures are the strongest early signal (pass 85% → 52% → ~30%; top importance).</td><td>Monitor every student with a prior failure from day one.</td></tr>
+<tr><td class="num">2</td><td>No higher-education plans: pass 48%; forms the Disengaged group (52% High risk).</td><td>Career guidance and mentoring for this ~9% group.</td></tr>
+<tr><td class="num">3</td><td>Adding G1/G2 raises macro-F1 from 0.533 to 0.842; a G2 drop flips a student to High.</td><td>Re-score everyone after each grading period.</td></tr>
+<tr><td class="num">4</td><td>95% of missed failures had no prior failure; dropouts (G3 = 0) cause the biggest errors.</td><td>Track attendance/engagement during the year as a dropout alert.</td></tr>
+<tr><td class="num">5</td><td>Social/high-alcohol group: 27% High risk vs 15%; G3 falls 11.7 → 10.4 with weekend alcohol.</td><td>Well-being and parent-communication programmes.</td></tr>
+<tr><td class="num">6</td><td>Math has twice the High-risk share (33% vs 15%) and 38 of the 53 zero grades.</td><td>Put extra tutoring into Math, especially at school MS (pass 63%).</td></tr>
+<tr><td class="num">7</td><td>Threshold 0.30 raises High recall from 54% to 65%.</td><td>Use a recall-oriented threshold since the intervention is cheap.</td></tr>
+<tr><td class="num">8</td><td>School-supported students score lower (10.5 vs 11.5): support goes to strugglers.</td><td>Evaluate support with before/after comparisons, not raw correlation.</td></tr>
+</table>
+<div class="box say"><span class="t">Say it like this</span>"We tuned four models with grouped GridSearchCV and chose the final model on cross-validation only. On the unseen test set, early warning reaches macro-F1 0.53 against a baseline of 0.22, and mid-year reaches 0.84 with 87% recall on failing students. The model mostly misses students who look normal at the start and fail narrowly. Lowering the threshold to 0.30 catches 65% of failing students instead of 54%."</div>
+<h2>Likely questions</h2>
+<div class="qa"><div class="q">Why macro-F1 and not accuracy?</div><div class="a">Because of imbalance: always saying "Medium" gives 50% accuracy but catches zero failing students. Macro-F1 treats the three classes equally.</div></div>
+<div class="qa"><div class="q">Why is accuracy equal to macro-F1 at mid-year (0.842)?</div><div class="a">It is a coincidence of these numbers. They are computed differently: accuracy counts all correct predictions, while macro-F1 averages the F1 of each class.</div></div>
+<div class="qa"><div class="q">What does ROC-AUC 0.96 mean?</div><div class="a">If you pick a random High student and a random non-High student, the model gives the High one a higher risk score 96% of the time.</div></div>
+<div class="qa"><div class="q">Why does school support look like it increases risk?</div><div class="a">Selection effect: schools give support to students who are already struggling. Support is a <i>marker</i> of difficulty, not a <i>cause</i>.</div></div>
+</section>
+
+<!-- ============================================================ 9 DEPLOY -->
+<section class="chapter">
+<h1>9. Deployment &amp; the web app <span class="marks">6 marks</span></h1>
+<h2>What is required</h2>
+<ul>
+  <li>A usable interface (we used <b>Streamlit</b>) hosted at a <b>public link</b>, with GitHub and setup instructions.</li>
+  <li>Meaningful interaction: <b>manual entry and CSV upload</b>.</li>
+  <li><b>Real predictions</b> from the trained models, not hard-coded results.</li>
+  <li>Interactive charts and understandable explanations.</li>
+  <li><b>Input validation</b>, graceful error handling, and <b>the same preprocessing as in training</b>.</li>
+  <li>Project 3 specifically: grade/risk prediction, group-level visualisations, explanations, and a statement that <b>risk estimates are not definitive judgments</b>.</li>
+</ul>
+<h2>The 8 pages of our app</h2>
+<table>
+<tr><th style="width:24%">Page</th><th>What it does</th></tr>
+<tr><td><b>Home</b></td><td>Dataset numbers, risk distribution, method summary, the ethics disclaimer.</td></tr>
+<tr><td><b>Explore the data</b></td><td>Filters; grade or risk by any attribute; two-attribute heatmaps; correlations.</td></tr>
+<tr><td><b>Single student</b></td><td>Manual entry (or start from a real test record), early or mid-year mode → risk probabilities, predicted G3 with error range, behaviour group, local explanation bars.</td></tr>
+<tr><td><b>Batch CSV scoring</b></td><td>Upload a CSV (the original UCI files work, with ; or , separators) → row-by-row validation report, scored file to download, summary charts, and accuracy if G3 is included.</td></tr>
+<tr><td><b>Student groups</b></td><td>Cluster profiles, PCA map, heatmap/radar, risk mix, evidence for choosing k.</td></tr>
+<tr><td><b>Model performance</b></td><td>Model comparisons, confusion matrix, ROC/PR, importance, feature selection, regression, error analysis.</td></tr>
+<tr><td><b>What-if simulator</b> (bonus)</td><td>Change inputs with sliders and see the result change (chapter 14).</td></tr>
+<tr><td><b>AI assistant</b> (bonus)</td><td>Ask questions in plain English, get grounded answers with evidence (chapter 13).</td></tr>
+</table>
+<h2>How we meet each standard</h2>
+<ul>
+  <li><b>Same preprocessing</b>: we saved the <b>whole pipeline</b> (feature engineering + encoding + scaling + model) with joblib. The app loads it through one service class (<code>service.py</code>), so the steps are identical. A test proves the deployed models reproduce the exact test metrics from training.</li>
+  <li><b>Nothing hard-coded</b>: dashboards read <code>metrics.json</code>, the CSV results and live model predictions.</li>
+  <li><b>Input validation</b> (<code>validation.py</code> + a schema in <code>config.py</code>): allowed categories, number ranges, required columns. Invalid rows are skipped and <b>listed with the reason</b>; missing columns are reported; file size is limited; "Yes/yes/YES" and subject names are normalised.</li>
+  <li><b>Disclaimer</b> on every page: estimates are statistical, not definitive judgments, and not causes.</li>
+  <li><b>Hosting</b>: Streamlit Community Cloud, from the GitHub repository, main file <code>streamlit_app.py</code>, Python 3.12.</li>
+</ul>
+<div class="box say"><span class="t">Say it like this</span>"The app is a Streamlit app on Streamlit Cloud. It loads the saved scikit-learn pipelines, so inference uses exactly the training preprocessing, and a test checks that it reproduces our test scores. Users can enter one student or upload a whole CSV. Every row is validated, and invalid rows are listed with the reason instead of being guessed."</div>
+<div class="box warn"><span class="t">Before the discussion</span>Open the app a few minutes before: free Streamlit apps "sleep" after inactivity and take ~30 seconds to wake up. Make sure the app is set to <b>public</b>. Test it in a private/incognito window.</div>
+<h2>Likely questions</h2>
+<div class="qa"><div class="q">What happens if I upload a CSV with a wrong value?</div><div class="a">That row is skipped and shown in an error table with the column and the reason (e.g. "age must be 15–22"). The valid rows are still scored.</div></div>
+<div class="qa"><div class="q">How do you know the app uses the real model?</div><div class="a">The app loads <code>models/*.joblib</code>, the same files that produced our metrics. A pytest test re-scores the test set through the app's service and gets identical metrics.</div></div>
+</section>
+
+<!-- ============================================================ 10 LIMITS -->
+<section class="chapter">
+<h1>10. Limitations &amp; future improvements <span class="marks">2 marks</span></h1>
+<h2>What is required (mandatory section)</h2>
+<p>At least <b>3 concrete limitations</b> and at least <b>3 specific, feasible improvements</b>. For each improvement: <b>why</b> it is needed, <b>how</b> to implement it, and <b>which metric or experiment</b> would show it works. Prioritise by impact and feasibility. No vague "use a better model".</p>
+<h2>Our 7 limitations</h2>
+<ol>
+  <li><b>Data</b>: small (1,044 records / 662 students), local (2 Portuguese schools) and old (2005–2006). Small sub-groups (e.g. mother's education = 0, only 9 students) are unstable.</li>
+  <li><b>Early-warning accuracy</b>: macro-F1 ~0.53; about half of failing students are missed at the default threshold.</li>
+  <li><b>Measurement</b>: self-reported answers on coarse 1–5 scales, collected once; students may answer what sounds good.</li>
+  <li><b>Causality</b>: importance and what-if show associations, not causes (confounding such as income, and selection effects such as school support).</li>
+  <li><b>Clusters</b>: weak structure (silhouette ~0.12); students on the border are assigned somewhat arbitrarily.</li>
+  <li><b>Identity</b>: <code>student_id</code> is rebuilt from 13 attributes (9 keys collide); we handle it conservatively by grouping.</li>
+  <li><b>Application</b>: no login, no saving of history, no drift monitoring; probabilities are not calibrated.</li>
+</ol>
+<h2>Our 6 improvements (in priority order)</h2>
+<table>
+<tr><th class="num">#</th><th style="width:18%">Improvement</th><th style="width:20%">Why</th><th>How</th><th style="width:24%">How to test it works</th></tr>
+<tr><td class="num">1</td><td>Cost-based threshold + calibration</td><td>Default threshold catches only 54% of failures</td><td>CalibratedClassifierCV; pick the threshold that minimises 5×(missed) + (false alarms) in CV; make it the default</td><td>Brier score before/after; High recall at the new threshold vs 0.54</td></tr>
+<tr><td class="num">2</td><td>In-year engagement data for dropouts</td><td>Dropouts are invisible in the questionnaire</td><td>Weekly attendance, LMS logins, submissions; a separate dropout model</td><td>Recall on G3 = 0 students and weeks of early warning (target recall &gt; 0.7)</td></tr>
+<tr><td class="num">3</td><td>External validation + fairness audit</td><td>One random split from one year overstates performance</td><td>Train on school GP, test on MS (and reverse) or a later year; compare recall by sex/address</td><td>Gap in-domain vs out-of-domain; recall gap between groups &lt; 5 points</td></tr>
+<tr><td class="num">4</td><td>Ordinal-aware models</td><td>High &lt; Medium &lt; Low is an order</td><td>Ordinal logistic regression, or classes from quantile G3 predictions</td><td>Mean class error and High↔Low mistakes; macro-F1 must not drop</td></tr>
+<tr><td class="num">5</td><td>SHAP explanations</td><td>Our perturbation method ignores interactions</td><td>shap.TreeExplainer, group one-hot columns back, waterfall plots</td><td>Teacher study: correct answers and time on "why was this student flagged?"</td></tr>
+<tr><td class="num">6</td><td>Production hardening</td><td>It is a public prototype</td><td>Login, prediction logging, monthly drift check (PSI), model registry, CI running pytest</td><td>Alerts fire on simulated drift; CI blocks deploys when tests fail</td></tr>
+</table>
+<div class="box say"><span class="t">Say it like this (memorise 3 + 3)</span>"Three limitations: the data is small, local and old; early warning misses about half the failing students because what happens during the year isn't in the data; and our results are associations, not causes. Three improvements: first, tune and calibrate the decision threshold for recall, tested by recall and Brier score. Second, add in-year attendance data to catch dropouts, tested by recall on zero-grade students. Third, validate on another school or year, tested by the performance gap."</div>
+</section>
+
+<!-- ============================================================ 11 REPORT -->
+<section class="chapter">
+<h1>11. Report, repository &amp; documentation <span class="marks">1 mark</span></h1>
+<h2>What is required</h2>
+<p>Jupyter notebooks for the full workflow; an organised GitHub repository with source code, requirements and README; a concise PDF report; a presentation; a 3–5 minute recorded demo.</p>
+<h2>What we have</h2>
+<table>
+<tr><th style="width:30%">Deliverable</th><th>Where</th></tr>
+<tr><td>5 executed notebooks</td><td><code>notebooks/</code>: 01 EDA · 02 preprocessing &amp; features · 03 models &amp; evaluation · 04 clustering, insights, future work · 05 bonus</td></tr>
+<tr><td>Source code package</td><td><code>studentrisk/</code> (used by notebooks, training, the app and the tests)</td></tr>
+<tr><td>README</td><td>Results, a "rubric → where to find it" table, structure, setup, deployment</td></tr>
+<tr><td>Requirements</td><td><code>requirements.txt</code> (app), <code>requirements-dev.txt</code> (everything); versions pinned so saved models load identically</td></tr>
+<tr><td>PDF report</td><td><code>reports/Project_Report.pdf</code> (12 sections)</td></tr>
+<tr><td>Slides</td><td><code>reports/Project_Presentation.pptx</code> (19 slides)</td></tr>
+<tr><td>Demo script</td><td><code>docs/DEMO_SCRIPT.md</code> (minute-by-minute plan for the video)</td></tr>
+<tr><td>Deployment guide</td><td><code>docs/DEPLOYMENT.md</code></td></tr>
+</table>
+<p><b>Reproducibility</b>: all randomness is seeded (42). To rebuild everything: <code>python -m studentrisk.train</code> → <code>scripts/build_notebooks.py</code> → <code>pytest</code>. The report and slides are generated from the results by code, so their numbers always match.</p>
+<div class="box warn"><span class="t">Still to do</span>Put the team names and IDs in <code>docs/project_info.json</code> and rebuild the report and slides. Record the demo video from the <b>deployed</b> app.</div>
+</section>
+
+<!-- ============================================================ 12 INDIVIDUAL -->
+<section class="chapter">
+<h1>12. Individual understanding &amp; discussion <span class="marks">3 marks</span></h1>
+<p>These 3 marks are given <b>per person</b>. The TA can ask anyone about anything. The best preparation:</p>
+<ol>
+  <li>Read this guide fully once, then read your own chapter twice.</li>
+  <li>Open the live app and click through all 8 pages yourself.</li>
+  <li>Memorise the cheat sheet (chapter 17).</li>
+  <li>Practise saying the "Say it like this" boxes out loud, in your own words.</li>
+  <li>Ask each other the questions in this guide.</li>
+</ol>
+<h2>Suggested ownership (but everyone studies everything)</h2>
+<table>
+<tr><th>Component (marks)</th><th>Lead</th><th>Co-owner</th></tr>
+<tr><td>Data understanding &amp; EDA (4)</td><td>Member 1</td><td>Member 2</td></tr>
+<tr><td>Preprocessing &amp; feature engineering (4)</td><td>Member 2</td><td>Member 3</td></tr>
+<tr><td>Algorithms &amp; implementation (6)</td><td>Member 3</td><td>Member 4</td></tr>
+<tr><td>Evaluation, tuning &amp; interpretation (4)</td><td>Member 4</td><td>Member 1</td></tr>
+<tr><td>Deployment (6)</td><td>Member 5</td><td>Member 6</td></tr>
+<tr><td>Limitations &amp; future work (2)</td><td>Member 6</td><td>Member 4</td></tr>
+<tr><td>Bonus: assistant / what-if / integration</td><td>Members 6 / 5 / 2</td><td>Members 3 / 2 / 6</td></tr>
+</table>
+<h2>How to answer well</h2>
+<ul>
+  <li><b>Start with the idea, then the number.</b> "We used macro-F1 because of imbalance; the early model gets 0.53 vs 0.22 for the baseline."</li>
+  <li><b>Explain "why", not only "what".</b> Every decision in this guide has a reason. Say it.</li>
+  <li><b>Be honest about weaknesses.</b> "Early warning is only 0.53 because the data has no in-year information" sounds much better than hiding it.</li>
+  <li><b>If you don't know</b>, say what you do know about the nearby topic and how you would find out. Don't invent numbers.</li>
+</ul>
+<h2>The demo video (3–5 minutes)</h2>
+<p>Follow <code>docs/DEMO_SCRIPT.md</code>: Home → Explore → Single student (early, then mid-year) → Batch CSV → Groups → Performance → What-if (scenarios E and C, threshold slider) → AI assistant (two questions + Verify tab). Record the <b>deployed</b> app with the URL visible.</p>
+</section>
+
+<!-- ============================================================ 13 BONUS 1 -->
+<section class="chapter">
+<h1>13. Bonus 1: Smart AI assistant <span class="marks bonus">1.5 marks</span></h1>
+<h2>What is required</h2>
+<p>An AI assistant inside the deployed app that answers natural-language questions about the data, patterns and predictions; connected to <b>real</b> project data; <b>does not invent results</b>; at least 3 questions demonstrated and <b>verified</b>.</p>
+<h2>How it works (simple)</h2>
+<div class="box idea"><span class="t">Simple idea: "tools"</span>The assistant never answers from memory. It has <b>9 tools</b>, small Python functions that compute the answer from the real data, metrics and models <b>at question time</b>: dataset overview, group statistics, correlation, model performance, feature importance, cluster summary, filtered statistics, scenario prediction with the real model, and risk definitions. The assistant picks a tool, runs it, and writes the answer from the tool's result.</div>
+<ul>
+  <li><b>Two engines share the same tools</b>:
+    <ul>
+      <li><b>Grounded engine</b> (default, no API key needed): understands the question with rules and keywords and calls the right tool.</li>
+      <li><b>Claude engine</b> (optional, when an Anthropic API key is set): Claude reads the question and chooses tools through the tool-use API. Its system prompt forbids any number that did not come from a tool. If the API fails, the app falls back to the grounded engine automatically.</li>
+    </ul></li>
+  <li>Every answer shows its <b>evidence</b>: which tool was called and the raw result.</li>
+  <li>Out-of-scope questions (e.g. "what's the weather?") get a polite refusal, never an invented answer.</li>
+</ul>
+<h2>Verification (the key part for the marks)</h2>
+<table>
+<tr><th>Question</th><th>Assistant says</th><th>Checked with pandas on the raw data</th></tr>
+<tr><td>How many students, and how many are high risk?</td><td>1,044 records; High 230 (22.0%)</td><td>len = 1044; (G3 &lt; 10).sum() = 230 ✓</td></tr>
+<tr><td>How many students with past failures are high risk?</td><td>183 match; 101 High (55.2%)</td><td>failures ≥ 1: 183, of which G3 &lt; 10: 101 ✓</td></tr>
+<tr><td>Average final grade by study time?</td><td>10.58 / 11.34 / 12.49 / 12.27</td><td>groupby(studytime).G3.mean() identical ✓</td></tr>
+<tr><td>Which model performed best?</td><td>Gradient Boosting, macro-F1 0.533; mid-year Random Forest</td><td>metrics.json identical ✓</td></tr>
+</table>
+<p>An automatic check (<code>assistant_checks.py</code>, also in the app's <b>Verify</b> tab and in the tests) confirms <b>19 of 19 facts across 8 questions</b>.</p>
+<div class="box say"><span class="t">Say it like this</span>"The assistant can't hallucinate numbers because it answers only through nine tools that compute from our data and models. It works without an API key; Claude is optional. Every answer shows its evidence, and an automatic check verifies 19 out of 19 facts against pandas on the raw files."</div>
+</section>
+
+<!-- ============================================================ 14 BONUS 2 -->
+<section class="chapter">
+<h1>14. Bonus 2: What-if simulator <span class="marks bonus">1.5 marks</span></h1>
+<h2>What is required</h2>
+<p>Interactive controls (sliders, selections) to change inputs; <b>run the actual model</b>; compare original vs modified results with charts; at least 3 scenarios explained; state that <b>predictions do not establish causation</b>.</p>
+<h2>What our simulator does</h2>
+<ul>
+  <li>Change a student's inputs with sliders → the real classifier, regressor and clusterer re-run → <b>side-by-side bars</b> (original vs modified probabilities), grade change, and group change.</li>
+  <li><b>Sensitivity curves</b>: move one input across its whole range and watch the risk.</li>
+  <li><b>Group interventions</b>: apply a change to a whole group of real students and see how many change risk level.</li>
+  <li><b>Decision threshold</b>: move the High-risk flag threshold and see recall / precision / false alarms change.</li>
+  <li>A causation disclaimer at the top of the page.</li>
+</ul>
+<h2>The 5 scenarios (know at least 3)</h2>
+<table>
+<tr><th class="num">#</th><th style="width:28%">Change</th><th style="width:26%">Result</th><th>Explanation</th></tr>
+<tr><td class="num">A</td><td>Disengaged student improves habits</td><td>P(High) 0.61 → 0.54, still High</td><td>Two past failures cannot be undone and dominate the early model.</td></tr>
+<tr><td class="num">B</td><td>Absences 30 → 0</td><td>Risk unchanged (~0.08), grade +0.7</td><td>Absences are only weakly related to G3.</td></tr>
+<tr><td class="num">C</td><td>Add school support</td><td>P(High) unchanged (0.39)</td><td>In the data, support marks strugglers (selection effect). The clearest example of why what-if is <b>not causal</b>.</td></tr>
+<tr><td class="num">D</td><td>Heavy social life</td><td>Grade −1.1; moves to the Social/high-alcohol group</td><td>Shows the clustering reacting too.</td></tr>
+<tr><td class="num">E</td><td>Mid-year: G2 12 → 7</td><td>Medium → High (P 0.00 → 0.55); grade 13.0 → 7.7</td><td>Recent grades are the strongest signal.</td></tr>
+</table>
+<figure class="small"><img src="../../reports/figures/fig29_whatif_scenarios.png"><figcaption>The five scenarios: P(High) and predicted G3, original vs modified.</figcaption></figure>
+<div class="box say"><span class="t">Say it like this</span>"The simulator re-runs the real models on original and modified inputs and shows them side by side. For example, when G2 drops from 12 to 7 the student goes from Medium to High risk. But adding school support doesn't lower the risk, because in the data support is given to students who already struggle. That's exactly why we warn that predictions are not causation."</div>
+</section>
+
+<!-- ============================================================ 15 BONUS 3 -->
+<section class="chapter">
+<h1>15. Bonus integration &amp; testing <span class="marks bonus">2 marks</span></h1>
+<h2>What is required</h2>
+<p>Both bonus features tested, interpreted and integrated into the deployed app, the GitHub repo, the report and the demo.</p>
+<h2>What we have</h2>
+<ul>
+  <li>Both are <b>pages in the live app</b>, use the same saved models and service as the rest of the app.</li>
+  <li><b>Notebook 05</b> demonstrates the assistant questions and the 5 what-if scenarios with explanations.</li>
+  <li><b>Report §10</b> documents both, with the verification table and scenario figure.</li>
+  <li><b>37 automated tests</b> (pytest) in three files:
+    <ul>
+      <li><code>test_core.py</code>: no student in both train and test, risk labels correct, the deployed models reproduce the training metrics, validation rules.</li>
+      <li><code>test_bonus.py</code>: assistant answers match ground truth (19/19), out-of-scope refusal, what-if logic.</li>
+      <li><code>test_app.py</code>: every app page renders without errors (headless).</li>
+    </ul></li>
+</ul>
+<div class="box say"><span class="t">Say it like this</span>"Both bonus features live inside the deployed app and use the same models. They're covered by our 37 pytest tests: the assistant's answers are checked against pandas, and the what-if logic and every page are tested. Notebook 5 and report section 10 explain the scenarios."</div>
+</section>
+
+<!-- ============================================================ 16 CODE MAP -->
+<section class="chapter">
+<h1>16. Code map: which file does what</h1>
+<table>
+<tr><th style="width:34%">File / folder</th><th>Purpose</th></tr>
+<tr><td><code>streamlit_app.py</code></td><td>Entry point of the web app (navigation between pages).</td></tr>
+<tr><td><code>app_pages/</code></td><td>One file per page: home, explore, predict (single student), batch, groups, performance, whatif, assistant_page.</td></tr>
+<tr><td><code>studentrisk/config.py</code></td><td>Paths, column groups, risk thresholds, input schema, disclaimer text.</td></tr>
+<tr><td><code>studentrisk/data.py</code></td><td>Load + combine both subjects, <code>student_id</code>, risk labels, grouped split.</td></tr>
+<tr><td><code>studentrisk/features.py</code></td><td><code>FeatureEngineer</code> + preprocessing pipeline (encoding, scaling).</td></tr>
+<tr><td><code>studentrisk/modeling.py</code></td><td>Model zoo, grouped CV, GridSearch, evaluation, feature selection study.</td></tr>
+<tr><td><code>studentrisk/clustering.py</code></td><td>Behaviour clustering, choosing k, profiles, naming groups.</td></tr>
+<tr><td><code>studentrisk/explain.py</code></td><td>Permutation importance + local explanations.</td></tr>
+<tr><td><code>studentrisk/validation.py</code></td><td>Checks manual input and uploaded CSVs against the schema.</td></tr>
+<tr><td><code>studentrisk/service.py</code></td><td>Loads models once; predict / explain / what-if functions used by the app.</td></tr>
+<tr><td><code>studentrisk/assistant.py</code></td><td>Bonus 1: the 9 tools, grounded engine, Claude engine.</td></tr>
+<tr><td><code>studentrisk/assistant_checks.py</code></td><td>Verifies assistant answers against independently computed truth.</td></tr>
+<tr><td><code>studentrisk/train.py</code></td><td>Runs the full training and writes <code>models/</code> + <code>artifacts/</code>.</td></tr>
+<tr><td><code>models/</code></td><td>5 saved pipelines: classifier &amp; regressor (early, mid-year) + clusterer.</td></tr>
+<tr><td><code>artifacts/</code></td><td><code>metrics.json</code>, CV tables, importances, cluster profiles, test predictions.</td></tr>
+<tr><td><code>notebooks/</code></td><td>The 5 notebooks, executed with outputs.</td></tr>
+<tr><td><code>reports/</code></td><td>PDF report, slides, 30 figures.</td></tr>
+<tr><td><code>tests/</code></td><td>37 pytest tests.</td></tr>
+<tr><td><code>docs/</code></td><td>Study guide, demo script, deployment guide, project info.</td></tr>
+</table>
+<h2>The flow, from data to app</h2>
+<p class="mono" style="display:block;padding:6pt;line-height:1.7">raw CSVs → data.py (combine, student_id, risk) → grouped split (835 / 209)<br>
+→ Pipeline [FeatureEngineer → impute → one-hot + scale → model]<br>
+→ grouped CV + GridSearch (choose on CV) → evaluate once on test<br>
+→ joblib save (models/) + metrics (artifacts/) → service.py → Streamlit pages</p>
+</section>
+
+<!-- ============================================================ 17 CHEAT -->
+<section class="chapter">
+<h1>17. One-page cheat sheet</h1>
+<div class="two">
+<div>
+<h3>Data</h3>
+<ul>
+<li>UCI #320, 2 Portuguese schools, 2005–06</li>
+<li>1,044 records = 395 Math + 649 Portuguese</li>
+<li>662 students; 382 in both files</li>
+<li>30 inputs + G1, G2, G3 (0–20)</li>
+<li>No missing values, no duplicates</li>
+<li>53 records with G3 = 0 (dropouts)</li>
+</ul>
+<h3>Risk</h3>
+<ul>
+<li>High 0–9 (22%) · Medium 10–13 (50%) · Low 14–20 (28%)</li>
+<li>Pass mark 10 + Erasmus scale</li>
+<li>Math pass 67% vs Portuguese 85%</li>
+</ul>
+<h3>Preparation</h3>
+<ul>
+<li>Grouped stratified split 835 / 209</li>
+<li>Pipeline, grouped 5-fold CV</li>
+<li>log1p absences (skew 3.74 → 0.17)</li>
+<li>7 (+2) engineered features; 31 → 51 features</li>
+<li>8 selection variants; none beat full set</li>
+<li>class_weight balanced; no SMOTE</li>
+</ul>
+</div>
+<div>
+<h3>Results (test)</h3>
+<ul>
+<li>Baseline macro-F1 0.222</li>
+<li>Early GB: macro-F1 0.533, High recall 0.54 (0.65 @ 0.30), AUC 0.72</li>
+<li>Mid-year RF: macro-F1 0.842, recall 0.87, AUC 0.96</li>
+<li>RMSE 3.81 baseline → 3.18 early → 1.25 mid-year</li>
+<li>R² 0.30 early, 0.89 mid-year</li>
+</ul>
+<h3>Clusters (K-Means k = 4)</h3>
+<ul>
+<li>Focused 57% (15% High)</li>
+<li>Social/alcohol 24% (27%)</li>
+<li>School-supported 11% (25%)</li>
+<li>Disengaged 9% (52%)</li>
+<li>Silhouette 0.124, ARI vs Ward 0.68</li>
+</ul>
+<h3>App &amp; bonus</h3>
+<ul>
+<li>Streamlit, 8 pages, public URL</li>
+<li>Assistant: 9 tools, 19/19 facts verified</li>
+<li>What-if: 5 scenarios (A–E)</li>
+<li>37 pytest tests, seed 42</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============================================================ 18 DON'T -->
+<section class="chapter">
+<h1>18. Things NOT to say</h1>
+<table>
+<tr><th style="width:42%">Don't say</th><th>Say instead</th></tr>
+<tr><td>"Alcohol / going out <b>causes</b> failure."</td><td>"Alcohol is <b>associated</b> with lower grades in this data. We can't prove cause."</td></tr>
+<tr><td>"The model knows this student will fail."</td><td>"The model estimates a probability; it is not a definitive judgment."</td></tr>
+<tr><td>"Our early model is 54% accurate, so it's bad / good."</td><td>"Early macro-F1 is 0.53 vs 0.22 baseline; it's limited because the data has no in-year information."</td></tr>
+<tr><td>"We used SMOTE."</td><td>"We used class weights; SMOTE would create unrealistic ordinal values."</td></tr>
+<tr><td>"We used SHAP."</td><td>"We used permutation importance and perturbation-based local explanations; SHAP is future work."</td></tr>
+<tr><td>"We chose the model with the best test score."</td><td>"We chose on cross-validation only; the test set was used once at the end."</td></tr>
+<tr><td>"School support makes students worse."</td><td>"It's a selection effect: support is given to students already struggling."</td></tr>
+<tr><td>"We removed outliers."</td><td>"We kept them because they are real, and transformed absences with log1p."</td></tr>
+<tr><td>"The clusters are clearly separated."</td><td>"The silhouette is low, behaviour is a continuum; the groups are validated summaries."</td></tr>
+<tr><td>"The assistant is ChatGPT / it knows the answers."</td><td>"The assistant answers only through tools that compute from our data; Claude is optional."</td></tr>
+<tr><td>"Grouping made our score much better."</td><td>"Grouped and naive CV were almost the same (0.843 vs 0.838); grouping guarantees unseen students."</td></tr>
+</table>
+<div class="box say"><span class="t">Final advice</span>Speak simply, give the reason, then the number. Be honest about weaknesses; it shows real understanding. Good luck! 🎓</div>
+</section>
+
+</body>
+</html>

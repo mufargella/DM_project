@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Student Lens - شرح المشروع كله بالمصري</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  :root { --accent:#5B41A1; --accent-soft:#efeafa; }
+  .site { border:1pt solid var(--line); border-radius:7pt; padding:8pt 11pt; margin:8pt 0 10pt; break-inside:auto; }
+  .site > h3 { margin-top:0; }
+  .where { display:inline-block; background:#f2f4f8; border-radius:9pt; padding:0 7pt; font-size:9pt; color:var(--muted); margin-inline-start:4pt; }
+  .steps { counter-reset: s; list-style:none; padding-inline-start:0; }
+  .steps li { counter-increment:s; position:relative; padding-inline-start:22pt; margin-bottom:4pt; }
+  .steps li::before { content:counter(s); position:absolute; inset-inline-start:0; top:1pt; width:15pt; height:15pt; border-radius:50%;
+                      background:var(--accent); color:#fff; font-size:8.5pt; font-weight:700; text-align:center; line-height:15pt; }
+  .big { font-size:12pt; }
+  .tag { display:inline-block; border-radius:8pt; padding:0 6pt; font-size:8.8pt; font-weight:700; color:#fff; }
+  .hi { background:#c0344d; } .me { background:#d08612; } .lo { background:#0b7fa6; }
+  .star { color:#c0344d; font-weight:700; }
+  .cover h1 { color:var(--accent); }
+  section.tight { font-size:10.2pt; line-height:1.55; }
+  section.tight .box { margin:4pt 0 6pt; padding:5pt 9pt; }
+</style>
+</head>
+<body dir="rtl">
+
+<!-- ============================================================ COVER -->
+<div class="cover">
+  <div class="kicker">AIE323 Data Mining · Topic 3 · Student Lens</div>
+  <h1>المشروع كله في ملف واحد<br>بالمصري وبالبساطة</h1>
+  <div class="sub">الداتا، الموديلات، الـ rubric بالدرجات، البونص،<br>وجولة في الموقع صفحة صفحة عشان نشرحه قدام المعيدة</div>
+  <table>
+    <tr><th>الجزء</th><th class="num">الدرجة</th></tr>
+    <tr><td>المشروع الأساسي (8 بنود)</td><td class="num">30</td></tr>
+    <tr><td>البونص (Assistant + What-if + التكامل)</td><td class="num">+5</td></tr>
+    <tr><td><b>الإجمالي الأقصى</b></td><td class="num"><b class="ltr">35</b></td></tr>
+  </table>
+  <div class="links">
+    الموقع: <b class="ltr">https://student-risk-aie323.streamlit.app</b><br>
+    الكود: <b class="ltr">https://github.com/boudy2005/DM_project</b>
+  </div>
+</div>
+
+<!-- ============================================================ HOW -->
+<section class="chapter">
+<h1>اقرا الملف ده إزاي</h1>
+<p>الملف ده مش عن الكود. هو عشان <b>تفهم المشروع كفكرة</b> وتعرف تتكلم فيه بثقة: إحنا عملنا إيه، وليه، والأرقام المهمة، والموقع فيه إيه وبيمثل إيه. المعيدة ممكن تسأل <b>أي حد فينا في أي حتة</b>، مش بس الجزء اللي هو عمله، والدرجة الفردية بتختلف من واحد للتاني.</p>
+<h2>الصناديق اللي هتشوفها</h2>
+<div class="box warn"><span class="t">خلي بالك</span>حاجة عليها درجات كتير، أو فخ مشهور، أو كلمة غلط لو قلتها هتخسر.</div>
+<div class="box num-box"><span class="t">أرقام احفظها</span>الأرقام اللي المعيدة ممكن تسأل عليها. الرقم المظبوط بيبيّن إنك فاهم.</div>
+<div class="box idea"><span class="t">الفكرة ببساطة</span>شرح مفهوم تقني بكلام عادي.</div>
+<div class="box say"><span class="t">قولها كده</span>جملة جاهزة بالمصري تقولها في المناقشة بكلامك.</div>
+
+<h2>المحتويات</h2>
+<ol class="toc">
+  <li>المشروع في دقيقة (الحكاية)</li>
+  <li>الداتا: عندنا إيه بالظبط</li>
+  <li>كلمات ومقاييس لازم تعرفها</li>
+  <li>الـ rubric: كل درجة جاية منين</li>
+  <li>فهم الداتا والـ EDA (4)</li>
+  <li>التجهيز والـ Feature Engineering (4)</li>
+  <li>الخوارزميات (6)</li>
+  <li>التقييم والـ Tuning والتفسير (4)</li>
+  <li>الـ Deployment والموقع (6)</li>
+  <li>القيود والتحسينات (2)</li>
+  <li>التقرير والـ Repo (1) والفهم الفردي (3)</li>
+  <li>جولة في الموقع صفحة صفحة</li>
+  <li>البونص 1: الـ AI Assistant</li>
+  <li>البونص 2: الـ What-if Simulator</li>
+  <li>البونص 3: التكامل والـ Testing</li>
+  <li>سيناريو العرض قدام المعيدة</li>
+  <li>ملخص الأرقام في صفحة</li>
+  <li>حاجات ماتقولهاش</li>
+</ol>
+</section>
+
+<!-- ============================================================ 1 STORY -->
+<section class="chapter tight">
+<h1>1. المشروع في دقيقة (الحكاية)</h1>
+<p class="big"><b>السؤال اللي بنجاوب عليه:</b> نقدر نعرف <b>بدري قد إيه</b> إن طالب هيسقط، عشان المدرسة تلحقه قبل فوات الأوان؟</p>
+<p>ده نفس العنوان اللي في أول صفحة في الموقع: <span class="ltr"><b>"How early can we spot a failing grade?"</b></span> يعني "نقدر نكتشف السقوط بدري قد إيه؟"</p>
+<h2>عملنا 3 حاجات Data Mining + موقع</h2>
+<ol>
+  <li><b>Classification (تصنيف):</b> نحط كل طالب في مستوى خطر من 3:
+    <span class="tag hi">High</span> درجته النهائية من 0 لـ 9 (ساقط)،
+    <span class="tag me">Medium</span> من 10 لـ 13 (ناجح بس ضعيف)،
+    <span class="tag lo">Low</span> من 14 لـ 20 (كويس).</li>
+  <li><b>Regression (توقع رقم):</b> نتوقع الدرجة النهائية <b>G3</b> نفسها (من 0 لـ 20).</li>
+  <li><b>Clustering (تجميع):</b> نلاقي <b>مجموعات سلوك</b> طبيعية بين الطلاب (مذاكرة، خروج، كحول، دعم...) <b>من غير</b> ما ندّي الخوارزمية الدرجات.</li>
+  <li><b>موقع اسمه Student Lens</b> معمول بـ Streamlit ومرفوع أونلاين، بيشغّل الموديلات الحقيقية، وفيه البونصين: <b>AI Assistant</b> و<b>What-if Simulator</b>.</li>
+</ol>
+<h2>الفكرة الأهم: موديلين مش موديل واحد</h2>
+<table>
+<tr><th>الإصدار</th><th>بيشوف إيه</th><th>إمتى ينفع</th><th class="num">Macro-F1</th></tr>
+<tr><td><b>Early warning</b> (من غير درجات)</td><td>خلفية الطالب وعاداته بس، من غير G1 وG2</td><td>من بدري، أول السنة</td><td class="num">0.533</td></tr>
+<tr><td><b>Mid-year</b> (بالدرجات)</td><td>نفس الحاجات + درجة الفترة الأولى G1 والتانية G2</td><td>بعد الفترة التانية</td><td class="num">0.842</td></tr>
+</table>
+<div class="box idea"><span class="t">الفكرة ببساطة</span>ده زي الدكتور: من غير تحاليل بيخمّن من الأعراض (early)، وبعد التحاليل بيبقى متأكد أكتر بكتير (mid-year). كل ما نستنى أكتر، الدقة بتزيد، بس وقت التدخل بيقل. ده بالظبط الـ trade-off اللي المشروع بيوريه.</div>
+<div class="box say"><span class="t">قولها كده</span>
+"بنتوقع مين معرض يسقط من داتا طلاب حقيقية. عندنا نسخة بدري من غير درجات، ونسخة نص السنة بالدرجات وهي أدق بكتير. وكمان بنتوقع الدرجة نفسها، وبنقسم الطلاب لـ 4 مجموعات سلوك، وكل ده في موقع فيه مساعد ذكي ومحاكي what-if."</div>
+<div class="box warn"><span class="t">خلي بالك (أهم جملة في المشروع)</span>التوقعات دي <b>إحصائيات، مش أحكام</b> على الطالب، و<b>مش بتثبت سبب</b>. الموقع بيقول كده في كل صفحة. الـ rubric بتاع Topic 3 <b>طالب الجملة دي بالاسم</b>: "وضّحوا إن تقديرات الخطر مش أحكام نهائية".</div>
+</section>
+
+<!-- ============================================================ 2 DATA -->
+<section class="chapter">
+<h1>2. الداتا: عندنا إيه بالظبط</h1>
+<ul>
+  <li><b>المصدر:</b> UCI Student Performance (Cortez &amp; Silva, 2008)، برخصة CC BY 4.0. طلاب ثانوي من <b>مدرستين في البرتغال</b> (GP وMS)، سنة <span class="ltr">2005–2006</span>.</li>
+  <li><b>ملفين:</b> مادة الماث (395 سجل) ومادة البرتغالي (649 سجل). <b>دمجناهم = 1,044 سجل</b>، وزودنا عمود <code>subject</code> يقول السجل ده من أنهي مادة.</li>
+  <li><b>كل سجل = طالب في مادة</b>، فيه 30 معلومة + 3 درجات:</li>
+</ul>
+<table>
+<tr><th style="width:24%">نوع المعلومة</th><th>أمثلة</th></tr>
+<tr><td>ديموغرافيا</td><td>المدرسة، النوع، السن، ساكن مدينة ولا ريف، حجم العيلة</td></tr>
+<tr><td>العيلة</td><td>تعليم الأم (Medu) والأب (Fedu)، شغلهم، العلاقة في البيت (famrel)</td></tr>
+<tr><td>الدراسة</td><td>وقت المذاكرة (studytime)، <b>رسوب قبل كده (failures)</b>، الغياب (absences)، دعم المدرسة (schoolsup)، دروس خصوصي (paid)، <b>عايز يكمل جامعة؟ (higher)</b></td></tr>
+<tr><td>نمط الحياة</td><td>الخروج (goout)، وقت الفراغ، الكحول أيام الأسبوع (Dalc) والويك إند (Walc)، مرتبط؟، إنترنت، الصحة</td></tr>
+<tr><td><b>الدرجات</b></td><td><b>G1</b> الفترة الأولى، <b>G2</b> الفترة التانية، <b>G3</b> النهائية. كلهم من 0 لـ 20، والنجاح من 10.</td></tr>
+</table>
+<h2>الـ Targets (الحاجة اللي بنتوقعها)</h2>
+<ul>
+  <li><code>G3</code> للـ regression (رقم).</li>
+  <li><code>risk_level</code> (High / Medium / Low) طالع من G3، للـ classification.</li>
+</ul>
+<h2>حكاية الـ "ID" (سؤال ذكي ممكن ييجي)</h2>
+<p>الداتا <b>مفيهاش رقم طالب</b>. وفيه طلاب واخدين المادتين، يعني ليهم سجل في الماث وسجل في البرتغالي. فعملنا "بصمة" (<code>student_id</code>) من 13 إجابة ديموغرافية وعائلية. طلع <b>662 بصمة مختلفة</b>، منهم <b>366 موجودين في الملفين</b>.</p>
+<div class="box warn"><span class="t">خلي بالك</span>البصمة دي <b>مش هوية مؤكدة</b>: ممكن طالبين مختلفين يبقى ليهم نفس الإجابات. فقول "662 profile key" مش "662 طالب بالظبط". الموقع نفسه بيقول كده تحت في <span class="ltr">"Data source and evaluation protocol"</span>. استخدمنا البصمة دي عشان نمنع الـ leakage (فصل 6).</div>
+<div class="box num-box"><span class="t">أرقام احفظها</span>
+1,044 سجل (395 ماث + 649 برتغالي) · 662 بصمة · نسبة النجاح 78% · توزيع الخطر: <span class="ltr">High 230 (22%) · Medium 520 (50%) · Low 294 (28%)</span> · مفيش missing ولا duplicates · 53 سجل درجتهم النهائية صفر · تدريب 835 / اختبار 209.</div>
+</section>
+
+<!-- ============================================================ 3 TERMS -->
+<section class="chapter">
+<h1>3. كلمات ومقاييس لازم تعرفها</h1>
+<table>
+<tr><th style="width:26%">الكلمة</th><th>معناها ببساطة</th></tr>
+<tr><td><b>Feature</b></td><td>عمود معلومة بندخّله للموديل (زي <code>failures</code>).</td></tr>
+<tr><td><b>Baseline</b></td><td>أغبى موديل ممكن: يقول "Medium" على طول، أو يتوقع متوسط الدرجات على طول. لازم نغلبه عشان نثبت إن الموديل اتعلم حاجة.</td></tr>
+<tr><td><b>Train / Test</b></td><td>بندرّب على 835 سجل، ونخبي 209 كـ"امتحان آخر السنة" للموديل، عمره ما شافهم.</td></tr>
+<tr><td><b>Data leakage</b></td><td>الموديل يشوف الإجابة من غير قصد، فالنتيجة تبان أحسن من الحقيقة. زي ما الطالب يشوف الامتحان قبل ما يدخل.</td></tr>
+<tr><td><b>Cross-validation</b></td><td>نقسم داتا التدريب 5 أجزاء، ندرّب على 4 ونختبر على 1، ونلف 5 مرات. كده نقارن الموديلات من غير ما نلمس الـ test.</td></tr>
+<tr><td><b>Hyperparameter tuning</b></td><td>نجرب إعدادات كتير للموديل (عدد الأشجار، العمق...) ونختار الأحسن (GridSearchCV).</td></tr>
+<tr><td><b>Pipeline</b></td><td>كل الخطوات (تجهيز ← تحويل ← موديل) محفوظة كحتة واحدة، فالموقع بيعمل نفس الخطوات بالظبط بتاعة التدريب.</td></tr>
+<tr><td><b>Imbalance</b></td><td>الفئات مش متساوية (Medium 50% وHigh 22%)، فالموديل ممكن يطنّش الفئة الصغيرة.</td></tr>
+</table>
+<h2>المقاييس</h2>
+<table>
+<tr><th style="width:26%">المقياس</th><th>معناه ببساطة</th></tr>
+<tr><td><b>Accuracy</b></td><td>نسبة الصح. بتضحك علينا: الـ baseline اللي بيقول Medium على طول واخد 50%!</td></tr>
+<tr><td><b>Recall (للـ High)</b></td><td>من كل اللي سقطوا فعلاً، مسكنا كام؟ <b>أهم حاجة عندنا</b>، لأن إننا نفوّت طالب هيسقط هو أسوأ غلطة.</td></tr>
+<tr><td><b>Precision (للـ High)</b></td><td>من كل اللي قلنا عليهم High، كام طلع ساقط فعلاً؟ (بيقيس الإنذارات الكدابة)</td></tr>
+<tr><td><b>Macro-F1</b> <span class="star">★</span></td><td>متوسط الـ F1 للتلات فئات بنفس الوزن. <b>ده المقياس الأساسي بتاعنا</b> لأنه بيعاقب الموديل لو طنّش فئة High.</td></tr>
+<tr><td><b>Confusion matrix</b></td><td>جدول "الحقيقة قصاد التوقع"، بيوريك الغلط بيحصل فين.</td></tr>
+<tr><td><b>ROC-AUC</b></td><td>الموديل شاطر قد إيه في <i>ترتيب</i> الطلاب من الأخطر للأأمن. 0.5 عشوائي، 1 مثالي.</td></tr>
+<tr><td><b>PR-AUC</b></td><td>زي الـ ROC بس مركز على فئة High. العشوائي = نسبة الـ High (حوالي 0.22).</td></tr>
+<tr><td><b>RMSE / MAE</b></td><td>الموديل بيغلط في الدرجة بكام درجة في المتوسط. أقل = أحسن.</td></tr>
+<tr><td><b>R²</b></td><td>الموديل بيفسر قد إيه من الاختلاف في الدرجات. 0 زي المتوسط، 1 مثالي.</td></tr>
+<tr><td><b>Silhouette</b></td><td>المجموعات (clusters) منفصلة عن بعض قد إيه، من −1 لـ 1.</td></tr>
+<tr><td><b>ARI</b></td><td>طريقتين clustering متفقين قد إيه (1 = متطابقين).</td></tr>
+</table>
+<div class="box idea"><span class="t">مثال بأرقامنا الحقيقية</span>في الـ test فيه <b>46 طالب ساقط</b>. موديل الـ early مسك منهم <b>25</b>، يعني <span class="ltr">recall = 25/46 = 0.54</span>. وقال على 54 طالب إنهم High، صح منهم 25، يعني <span class="ltr">precision = 25/54 = 0.46</span>. موديل الـ mid-year مسك <b>40 من 46</b>، يعني <span class="ltr">recall = 0.87</span>. ودي نفس المربعات اللي في أول صفحة في الموقع.</div>
+<div class="box idea"><span class="t">ليه الـ baseline واخد <span class="ltr">macro-F1 = 0.222</span>؟</span>بيقول Medium على طول، فبيطلع صح 50% (accuracy). بس الـ F1 بتاع High وLow = صفر لأنه عمره ما قالهم. <span class="ltr">(0.665 + 0 + 0) / 3 = 0.222</span>. عشان كده macro-F1 أصدق من accuracy.</div>
+</section>
+
+<!-- ============================================================ 4 RUBRIC -->
+<section class="chapter">
+<h1>4. الـ rubric: كل درجة جاية منين</h1>
+<p>المشروع على <b>30 درجة</b> + <b>5 بونص</b>. الجدول ده هو "الخريطة": كل بند، عليه كام، المعيدة بتدور على إيه، وإحنا عملناه فين.</p>
+<table>
+<tr><th style="width:21%">البند</th><th class="num">الدرجة</th><th style="width:38%">المعيدة بتدور على إيه</th><th>عندنا فين</th></tr>
+<tr><td><b>فهم الداتا والـ EDA</b></td><td class="num">4</td><td>وصف المصدر والأعمدة وأنواعها والـ target؛ <b>10 رسومات على الأقل كل واحدة معاها تفسير مكتوب</b></td><td>Notebook 01 (13 رسمة)، صفحة <b>Home</b> و<b>Explore</b></td></tr>
+<tr><td><b>التجهيز والـ Feature Engineering</b></td><td class="num">4</td><td>missing/duplicates/outliers/encoding/scaling؛ <b>منع الـ leakage</b>؛ تبرير كل قرار؛ features جديدة؛ مقارنة feature selection؛ <b>تبرير حدود فئات الدرجات</b></td><td>Notebook 02، تاب <b>Feature selection</b> في Model performance</td></tr>
+<tr><td><b>الخوارزميات والتنفيذ</b> <span class="star">★</span></td><td class="num"><b>6</b></td><td>3 خوارزميات على الأقل <b>منهم baseline</b> + تبرير. في Topic 3: <b>3 classifiers + regression + clustering</b></td><td>Notebooks 03 و04، صفحة <b>Model performance</b> و<b>Student groups</b></td></tr>
+<tr><td><b>التقييم والـ Tuning والتفسير</b></td><td class="num">4</td><td>مقاييس مناسبة، tuning، مقارنة، <b>تحليل أخطاء</b>، أهم العوامل، <b>5 insights على الأقل</b></td><td>Notebook 03 و04، تابات Performance، التقرير §5 و§8</td></tr>
+<tr><td><b>الـ Deployment والموقع</b> <span class="star">★</span></td><td class="num"><b>6</b></td><td>لينك عام شغال، <b>موديل حقيقي</b> مش أرقام مكتوبة، إدخال يدوي + CSV، رسومات تفاعلية، شرح للنتيجة، validation، disclaimer</td><td>الموقع كله، <code>streamlit_app.py</code></td></tr>
+<tr><td><b>القيود والتحسينات</b></td><td class="num">2</td><td>3 قيود + 3 تحسينات، كل تحسين: <b>ليه، إزاي، هنقيسه إزاي</b>، ومرتبين بالأولوية</td><td>التقرير §9، Notebook 04 §6، السلايدز</td></tr>
+<tr><td><b>التقرير والـ Repo</b></td><td class="num">1</td><td>notebooks، GitHub منظم، README، requirements، تقرير PDF، presentation، فيديو ديمو <span class="ltr">3–5</span> دقايق</td><td>فولدر <code>submission/</code> و README</td></tr>
+<tr><td><b>الفهم الفردي</b> <span class="star">★</span></td><td class="num">3</td><td><b>كل واحد فاهم المشروع كله</b> (الدرجة فردية)</td><td>الملف ده 🙂</td></tr>
+<tr><td colspan="4" style="background:var(--accent-soft)"><b>البونص (5 درجات)</b></td></tr>
+<tr><td><b>AI Assistant</b></td><td class="num">1.5</td><td>متوصل بالداتا الحقيقية، مابيألفش، <b>3 أسئلة على الأقل متأكدين منها</b></td><td>صفحة <b>AI assistant</b> + تاب Verify</td></tr>
+<tr><td><b>What-if</b></td><td class="num">1.5</td><td>sliders/اختيارات، بيشغّل الموديل الحقيقي، قبل وبعد برسومات، <b>3 سيناريوهات على الأقل مشروحة</b>، وإن ده مش سببية</td><td>صفحة <b>What-if simulator</b></td></tr>
+<tr><td><b>Testing والتكامل</b></td><td class="num">2</td><td>الاتنين متجربين ومشروحين وجوه الموقع المرفوع</td><td>85 test أوتوماتيك، Notebook 05، التقرير §7</td></tr>
+</table>
+<div class="box warn"><span class="t">خلي بالك: أكبر 3 حاجات عليها درجات</span>
+<b>(1) الخوارزميات = 6 درجات</b> و<b>(2) الـ Deployment = 6 درجات</b>: دول 12 من 30، يعني <b>40% من الدرجة</b>. لازم تعرف تشرح الموديلات وتفتح الموقع وتشغّله بثقة.<br>
+<b>(3) الفهم الفردي = 3 درجات لكل واحد لوحده</b>: المعيدة هتسأل أي حد في أي حاجة.<br>
+والـ rubric كاتب بالأحمر: <b>"أي موقع من غير موديل شغال جواه مايحققش شرط الـ deployment"</b>. موقعنا بيحمّل الموديلات الحقيقية وبيتوقع لايف، وفيه test بيثبت كده.</div>
+</section>
+
+<!-- ============================================================ 5 EDA -->
+<section class="chapter">
+<h1>5. فهم الداتا والـ EDA <span class="marks">4 درجات</span></h1>
+<h2>المطلوب</h2>
+<p>نوصف الداتا (المصدر والأعمدة والأنواع والـ target) ونعمل <b>10 رسومات على الأقل، كل واحدة معاها تفسير مكتوب</b>.</p>
+<h2>عملنا إيه</h2>
+<p>وصفنا كل حاجة في فصل 2، وعملنا <b>13 رسمة</b> في Notebook 01، كل واحدة تحتها تفسير. وفي الموقع، صفحة <b>Explore the data</b> بتخليك تعمل رسومات EDA تفاعلية بنفسك.</p>
+<figure class="small"><img src="../../reports/figures/fig01_g3_distribution.png"><figcaption>توزيع الدرجة النهائية: الماث أصعب، ولاحظ العمود العالي عند صفر.</figcaption></figure>
+<h2>أهم 8 حاجات لقيناها (اعرف 5 على الأقل)</h2>
+<ol>
+  <li><b>الماث أصعب:</b> متوسط الماث 10.4 والبرتغالي 11.9. نسبة السقوط في الماث <b>33%</b> وفي البرتغالي <b>15%</b> (الضعف تقريباً).</li>
+  <li><b>الدرجات بتتنبأ ببعض جامد:</b> الـ correlation بين G3 وG2 = <b>0.95</b>، ومع G1 = <b>0.88</b>. عشان كده عملنا نسختين (بدرجات ومن غير).</li>
+  <li><b>الرسوب قبل كده أقوى إشارة بدري:</b> النجاح <b>85%</b> لو مارسبش قبل كده، <b>52%</b> بعد مرة واحدة، و<b>33%</b> بعد مرتين (correlation = −0.41).</li>
+  <li><b>نية الجامعة:</b> اللي مش عايزين يكملوا جامعة بينجحوا <b>48%</b> بس، مقابل <b>81%</b> للباقي.</li>
+  <li><b>53 سجل درجتهم النهائية صفر</b> (38 في الماث). سبناهم كسقوط حقيقي، و<b>السبب مش معروف من الداتا</b>.</li>
+  <li><b>الغياب:</b> أغلب الطلاب غيابهم قليل (الوسيط 2، والأقصى 75)، والعلاقة مع الدرجة ضعيفة.</li>
+  <li><b>الكحول:</b> كل ما كحول الويك إند يزيد الدرجة بتقل بانتظام (من 11.7 لـ 10.4).</li>
+  <li><b>دعم المدرسة مرتبط بدرجات أقل</b> (10.5 مقابل 11.5)! مش لأن الدعم وحش، لكن لأن المدرسة بتدّيه للطلاب الضعاف أصلاً (selection effect).</li>
+</ol>
+<div class="box say"><span class="t">قولها كده</span>دمجنا ملف الماث وملف البرتغالي في 1,044 سجل، ومكانش فيه missing ولا duplicates. الـ EDA وراتنا إن G1 وG2 تقريباً بيحددوا G3، وإن الرسوب قبل كده أقوى إشارة بدري، وإن الماث أصعب بكتير: تلت سجلات الماث ساقطة مقابل 15% بس في البرتغالي.</div>
+<div class="box warn"><span class="t">خلي بالك</span>ماتقولش "الطلاب اللي جابوا صفر دول سابوا المدرسة" كأنها حقيقة. قول: <b>"السبب مش معروف، ممكن يكونوا ماحضروش الامتحان، فسبناهم كسقوط"</b>.</div>
+<div class="qa"><div class="q">استخدمتوا أنهي correlation؟</div><div class="a">Spearman، لأن أعمدة كتير مقاييس من 1 لـ 5 (ترتيبية)، وهو مش بيفترض إن العلاقة خط مستقيم. وفي الموقع تقدر تبدّل لـ Pearson.</div></div>
+<div class="qa"><div class="q">ليه دمجتوا الملفين؟</div><div class="a">داتا أكتر (1,044 بدل 395)، وموديل واحد للمادتين، وعمود <code>subject</code> بيخلي الموديل يعرف إن الماث أصعب.</div></div>
+</section>
+
+<!-- ============================================================ 6 PREP -->
+<section class="chapter">
+<h1>6. التجهيز والـ Feature Engineering <span class="marks">4 درجات</span></h1>
+<h2>6.1 التنضيف</h2>
+<ul>
+  <li><b>Missing / duplicates:</b> مفيش. وسايبين خطوة تعويض (imputer) في الـ pipeline احتياطي لو حد رفع ملف ناقص.</li>
+  <li><b>Outliers:</b> فيه غياب لحد 75 يوم وطلاب درجتهم صفر. <b>ماشلناهمش</b> لأنهم حقيقيين، ولو شلناهم هنشيل بالظبط الطلاب اللي عايزين نلحقهم. للغياب عملنا <code>log</code> عشان نقلل الـ skew.</li>
+</ul>
+<h2>6.2 حدود فئات الخطر <span class="star">★ مطلوبة بالاسم في Topic 3</span></h2>
+<table>
+<tr><th>الفئة</th><th class="num">G3</th><th class="num">النسبة</th><th>ليه الحد ده</th></tr>
+<tr><td><span class="tag hi">High</span></td><td class="num ltr">0 – 9</td><td class="num">22%</td><td>أقل من 10 = <b>سقوط رسمي</b> في البرتغال</td></tr>
+<tr><td><span class="tag me">Medium</span></td><td class="num ltr">10 – 13</td><td class="num">50%</td><td>ناجح بس ضعيف (تقدير D–C في مقياس Erasmus)</td></tr>
+<tr><td><span class="tag lo">Low</span></td><td class="num ltr">14 – 20</td><td class="num">28%</td><td>كويس لممتاز (B–A)</td></tr>
+</table>
+<div class="box idea"><span class="t">الفكرة ببساطة</span>إحنا <b>مااخترعناش الحدود</b>: استخدمنا درجة النجاح الرسمية (10) ومقياس Erasmus اللي أصحاب الداتا نفسهم استخدموه. ماعملناش 3 مجموعات بنفس الحجم لأنها كانت هتتجاهل قاعدة النجاح الحقيقية.</div>
+
+<h2>6.3 منع الـ Data Leakage <span class="star">★ سؤال متوقع جداً</span></h2>
+<ol>
+  <li><b>تقسيم حسب البصمة (grouped split):</b> الطالب اللي واخد المادتين ليه سجلين. لو واحد في التدريب والتاني في الاختبار، الموديل "هيعرفه" والنتيجة تبقى مضروبة. فـ<b>كل بصمة بتروح ناحية واحدة بس</b>: 835 تدريب / 209 اختبار، وبنفس نسب الخطر (stratified).</li>
+  <li><b>كل التجهيز جوه Pipeline</b> بيتعلم من داتا التدريب بس.</li>
+  <li><b>Grouped cross-validation</b> عشان نقارن ونعمل tuning.</li>
+  <li><b>الـ test اتستخدم مرة واحدة في الآخر</b>، وعمرنا ما اخترنا موديل بنتيجته.</li>
+  <li><b>شلنا G1 وG2 من موديل الـ early</b> لأنهم لسه مش موجودين أول السنة. ومفيش موديل بياخد G3 كمدخل طبعاً.</li>
+</ol>
+<div class="box warn"><span class="t">خليك صريح هنا</span>جربنا CV عادي قصاد grouped: <span class="ltr">0.838 vs 0.843</span>، تقريباً زي بعض. يعني التسريب ماكانش مكبّر النتيجة أوي، بس الـ grouping <b>بيضمن</b> إن الاختبار عادل. وفيه نقطة ضعف معترفين بيها: <b>الغياب ماعندوش تاريخ</b>، فممكن يكون فيه غياب حصل بعد وقت التوقع.</div>
+
+<h2>6.4 الـ Encoding والـ Scaling</h2>
+<ul>
+  <li><b>One-hot encoding</b> للأعمدة النصية (زي شغل الأم: teacher ← عمود 0/1). ولو جت قيمة غريبة في ملف مرفوع بيتجاهلها بدل ما يقع.</li>
+  <li><b>Standard scaling</b> للأرقام، لأن Logistic Regression وSVM وk-NN محتاجينه. الأشجار مش فارق معاها.</li>
+</ul>
+<h2>6.5 Features جديدة عملناها (9)</h2>
+<table>
+<tr><th style="width:30%">الـ feature</th><th>هي إيه</th></tr>
+<tr><td><code>alc_weekly</code></td><td>كحول أسبوعي واحد من الكحول اليومي والويك إند</td></tr>
+<tr><td><code>parent_edu_max</code></td><td>أعلى تعليم بين الأب والأم</td></tr>
+<tr><td><code>support_total</code></td><td>مجموع الدعم: مدرسة + عيلة + دروس</td></tr>
+<tr><td><code>social_score</code></td><td>الخروج + وقت الفراغ</td></tr>
+<tr><td><code>log_absences</code></td><td>اللوغاريتم بتاع الغياب (يظبط الـ skew)</td></tr>
+<tr><td><code>study_social_ratio</code></td><td>المذاكرة ÷ الخروج</td></tr>
+<tr><td><code>any_failure</code></td><td>رسب ولو مرة؟ (أيوه/لأ)</td></tr>
+<tr><td><code>grade_trend</code> · <code>grade_avg</code></td><td>(mid-year بس) <span class="ltr">G2 − G1</span> بيتحسن ولا بيقع، ومتوسطهم</td></tr>
+</table>
+<h2>6.6 مقارنة Feature Selection (8 طرق)</h2>
+<p>جربنا كل الأنواع: <b>Filter</b> (نقيّم كل عمود لوحده، mutual information)، <b>Wrapper</b> (RFE: نشيل أضعف عمود ونكرر)، <b>Embedded</b> (الأشجار بتقول مين مهم)، و<b>PCA</b> (نضغط الأعمدة في أعمدة جديدة).</p>
+<table>
+<tr><th>الطريقة</th><th class="num">عدد الأعمدة</th><th class="num">CV macro-F1</th></tr>
+<tr><td>كل الأعمدة من غير features جديدة</td><td class="num">44</td><td class="num">0.548</td></tr>
+<tr><td><b>كل الأعمدة + الجديدة (اللي اخترناها)</b></td><td class="num">51</td><td class="num"><b>0.562</b></td></tr>
+<tr><td>Filter: mutual information (k=20 / k=10)</td><td class="num">20 / 10</td><td class="num">0.523 / 0.493</td></tr>
+<tr><td>Wrapper: RFE (k=15)</td><td class="num">15</td><td class="num">0.507</td></tr>
+<tr><td>Embedded: ExtraTrees</td><td class="num">26</td><td class="num">0.536</td></tr>
+<tr><td>PCA 95% / 10 components</td><td class="num">29 / 10</td><td class="num">0.523 / 0.481</td></tr>
+</table>
+<p><b>الخلاصة:</b> الـ features الجديدة حسّنت شوية (<span class="ltr">0.548 → 0.562</span>)، و<b>ولا طريقة selection غلبت المجموعة الكاملة</b>، فمااستخدمناش selector في الموديل النهائي. ده قرار مبني على دليل. (موجود في الموقع: Model performance ← تاب <b>Feature selection</b>.)</p>
+<div class="box say"><span class="t">قولها كده</span>حدود الفئات مش من دماغنا، دي من درجة النجاح الرسمية ومقياس Erasmus. وعشان نمنع الـ leakage قسمنا حسب البصمة، فمفيش طالب موجود في التدريب والاختبار مع بعض، وكل التجهيز جوه pipeline بتتعلم من داتا التدريب بس. وعملنا 9 features جديدة وقارنا 8 طرق selection، ومفيش ولا واحدة غلبت المجموعة الكاملة، فسبنا كل الأعمدة.</div>
+</section>
+
+<!-- ============================================================ 7 ALGOS -->
+<section class="chapter">
+<h1>7. الخوارزميات والتنفيذ <span class="marks">6 درجات</span></h1>
+<div class="box warn"><span class="t">خلي بالك: 6 درجات</span>ده من أكبر البنود. لازم تعرف <b>كل خوارزمية بتشتغل إزاي في جملة</b>، و<b>ليه حطيناها</b>، وإن عندنا <b>baseline</b>. Topic 3 طالب: 3 classifiers على الأقل + regression + clustering. إحنا عملنا أكتر من كده.</div>
+<h2>7.1 Classification: 7 موديلات (baseline + 6)</h2>
+<table>
+<tr><th style="width:22%">الخوارزمية</th><th>بتشتغل إزاي (ببساطة)</th><th style="width:22%">ليه</th></tr>
+<tr><td><b>Baseline</b></td><td>بتقول "Medium" على طول</td><td>الحد الأدنى اللي لازم نغلبه</td></tr>
+<tr><td><b>Logistic Regression</b></td><td>بتدّي كل عمود وزن، وتجمعهم، وتحوّلهم لاحتمال</td><td>بسيطة وخطية وسهل نفهمها</td></tr>
+<tr><td><b>Decision Tree</b></td><td>أسئلة أيوه/لأ ورا بعض ("رسب قبل كده؟" ← "عايز جامعة؟")</td><td>قواعد سهل نشرحها</td></tr>
+<tr><td><b>Random Forest</b></td><td>مئات الأشجار، كل واحدة على عينة عشوائية، وبيصوّتوا</td><td>Bagging، ثابتة</td></tr>
+<tr><td><b>Gradient Boosting</b></td><td>أشجار ورا بعض، كل واحدة بتصلح غلط اللي قبلها</td><td>Boosting، غالباً الأقوى في الجداول</td></tr>
+<tr><td><b>SVM (RBF)</b></td><td>بتدور على حد فاصل بأوسع مسافة، والحد ممكن يتعوج</td><td>عيلة kernel مختلفة</td></tr>
+<tr><td><b>k-NN</b></td><td>بتبص على أقرب k طلاب شبهه وتاخد رأي الأغلبية</td><td>بالتشابه</td></tr>
+</table>
+<div class="box idea"><span class="t">الـ Imbalance اتعامل معاه إزاي؟</span>بـ <code>class_weight="balanced"</code>: الغلط في فئة High الصغيرة بيتحسب أغلى. <b>ماستخدمناش SMOTE</b> لأنه بيعمل طلاب مزيفين بقيم مستحيلة زي "وقت مذاكرة = 2.37" على مقياس من 1 لـ 4.</div>
+<h2>7.2 Regression: توقع الدرجة G3</h2>
+<p>Baseline (المتوسط على طول) + <b>Ridge</b> (خطي بعقوبة على الأوزان الكبيرة) + <b>Random Forest</b> + <b>Gradient Boosting</b>. اخترنا <b>Random Forest</b> في النسختين.</p>
+<h2>7.3 Clustering: مجموعات السلوك</h2>
+<ul>
+  <li><b>K-Means:</b> نحط k مراكز، كل طالب يروح لأقرب مركز، المراكز تتحرك للمتوسط، ونكرر.</li>
+  <li><b>Ward (hierarchical):</b> كل طالب لوحده، وكل مرة ندمج أقرب مجموعتين. استخدمناه <b>نتأكد</b> بيه من الـ K-Means.</li>
+  <li>المدخلات: <b>17 عمود سلوك بس</b> (مذاكرة، رسوب، غياب، خروج، كحول، دعم، جامعة...). <b>من غير درجات ولا نوع ولا سن</b>، عشان المجموعات توصف السلوك، وبعدين نبص على درجاتهم.</li>
+</ul>
+<table>
+<tr><th>المجموعة (k = 4)</th><th class="num">الحجم</th><th class="num">متوسط G3</th><th class="num">High risk</th><th>بتتميز بإيه</th></tr>
+<tr><td><b>Lower alcohol use</b></td><td class="num">57%</td><td class="num">12.2</td><td class="num">15%</td><td>كحول قليل، الأكبر والأحسن</td></tr>
+<tr><td><b>Higher social and alcohol use</b></td><td class="num">24%</td><td class="num">10.7</td><td class="num">27%</td><td>كحول وخروج أكتر</td></tr>
+<tr><td><b>Receiving school support</b></td><td class="num">11%</td><td class="num">10.5</td><td class="num">25%</td><td>واخدين دعم من المدرسة، وعايزين جامعة</td></tr>
+<tr><td><b>No higher-ed plans</b></td><td class="num">9%</td><td class="num">8.3</td><td class="num"><b>52%</b></td><td>مش عايزين جامعة، رسوب أكتر، مذاكرة أقل</td></tr>
+</table>
+<p><b>اخترنا k = 4 إزاي:</b> جربنا k من 2 لـ 10. الـ k = 4 أعلى silhouette للـ K-Means (0.124)، والـ Ward معاه نفس القيمة تقريباً، والاتنين متفقين (<span class="ltr">ARI = 0.67</span>). يعني المجموعات مش صدفة من خوارزمية واحدة.</p>
+<div class="box warn"><span class="t">خلي بالك</span>الـ silhouette 0.12 <b>قليل</b>، ومعناه إن المجموعات <b>متداخلة</b>: السلوك متدرج مش صناديق منفصلة. قولها بصراحة. المجموعات مفيدة كوصف، بس <b>مانستخدمهاش نحكم على طالب</b>، والموديلات اللي بتتوقع الخطر مش بتستخدمها.</div>
+<div class="box say"><span class="t">قولها كده</span>قارنا baseline بـ 6 classifiers من عائلات مختلفة: خطي، شجرة، bagging، boosting، kernel، وأقرب جيران. ولتوقع الدرجة استخدمنا Ridge وRandom Forest وGradient Boosting قصاد baseline بيقول المتوسط. وللمجموعات استخدمنا K-Means على 17 عمود سلوك، واتأكدنا بـ Ward، وطلع 4 مجموعات نسبة الـ High فيها من 15% لـ 52%.</div>
+</section>
+
+<!-- ============================================================ 8 EVAL -->
+<section class="chapter">
+<h1>8. التقييم والـ Tuning والتفسير <span class="marks">4 درجات</span></h1>
+<h2>8.1 الـ Tuning واختيار الموديل</h2>
+<p>عملنا <b>GridSearchCV</b> بـ grouped 5-fold CV لـ 4 موديلات (LR وRF وGB وSVM) في النسختين. <b>قاعدة الاختيار (من الـ CV بس):</b> الموديلات اللي الفرق بينها أقل من 0.01 تعتبر متعادلة، والتعادل بيتكسر بـ <b>High-risk recall</b>، لأن إننا نفوّت طالب ساقط هي أغلى غلطة.</p>
+<p>النتيجة: <b>Gradient Boosting</b> للـ early، و<b>Random Forest</b> للـ mid-year.</p>
+<h2>8.2 النتايج على الـ test (209 سجل عمر الموديل ما شافهم)</h2>
+<table>
+<tr><th>الموديل</th><th class="num">Macro-F1</th><th class="num">High recall</th><th class="num">High precision</th><th class="num">ROC-AUC</th><th class="num">PR-AUC</th></tr>
+<tr><td>Baseline</td><td class="num">0.222</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">0.500</td><td class="num">0.220</td></tr>
+<tr><td><b>Early: Gradient Boosting</b></td><td class="num"><b>0.533</b></td><td class="num">0.543</td><td class="num">0.463</td><td class="num">0.721</td><td class="num">0.550</td></tr>
+<tr><td><b>Mid-year: Random Forest</b></td><td class="num"><b>0.842</b></td><td class="num">0.870</td><td class="num">0.741</td><td class="num">0.960</td><td class="num">0.916</td></tr>
+</table>
+<table>
+<tr><th>Regression الدرجة</th><th class="num">RMSE</th><th class="num">MAE</th><th class="num">R²</th><th class="num">في حدود ±2</th></tr>
+<tr><td>Baseline (المتوسط)</td><td class="num">3.81</td><td class="num">2.84</td><td class="num">0.00</td><td class="num">50%</td></tr>
+<tr><td>Early: Random Forest</td><td class="num">3.18</td><td class="num">2.38</td><td class="num">0.30</td><td class="num">54%</td></tr>
+<tr><td>Mid-year: Random Forest</td><td class="num"><b>1.25</b></td><td class="num">0.85</td><td class="num"><b>0.89</b></td><td class="num">93%</td></tr>
+</table>
+<div class="box idea"><span class="t">ليه الـ early ضعيف (0.53)؟</span>الاستبيان بيوصف الخلفية والعادات بس. اللي بيحصل <b>خلال السنة</b> (مرض، مشاكل، تحفيز) مش موجود في الداتا. أول ما G1 وG2 ييجوا بيمسكوا الحاجات دي، فالدقة بتقفز لـ 0.84. ده قيد في الداتا مش غلط في الشغل. والتقرير نفسه بيقول إننا <b>مش هنستخدم موديل الـ early لوحده عشان ناخد قرار</b> عن طالب.</div>
+<h2>8.3 تحليل الأخطاء (مين اللي بيفوت؟)</h2>
+<ul>
+  <li>موديل الـ early مسك 25 من 46 وفوّت <b>21</b>، وعمل <b>29 إنذار كداب</b>. موديل الـ mid-year فوّت <b>6 بس</b> و14 إنذار كداب.</li>
+  <li><b>20 من الـ 21</b> اللي فاتوا عمرهم ما رسبوا قبل كده: يعني <b>شكلهم عادي أول السنة</b>، والموديل معتمد جامد على تاريخ الرسوب.</li>
+  <li>أغلبهم سقطوا على الحافة (درجة من 7 لـ 9).</li>
+  <li>الغلط تقريباً دايماً بين فئات جنب بعض (High مع Medium، Medium مع Low).</li>
+</ul>
+<h2>8.4 الـ Threshold</h2>
+<p>الافتراضي: الطالب يبقى High لو High هي الفئة الأكتر احتمالاً. لو بدل كده قلنا "High لو الاحتمال ≥ 0.30"، بيمسك <b>30 بدل 25</b> من الساقطين، بس الإنذارات الكدابة بتزيد من 29 لـ 42. دي تجربة استكشافية (اتعملت بعد ما شفنا الـ test)، فـ<b>سبنا القاعدة الافتراضية في الموقع</b>، وحطينا slider في الـ What-if تلعب بيه.</p>
+<h2>8.5 أهم العوامل (التفسير)</h2>
+<ul>
+  <li><b>Permutation importance (عام):</b> نلخبط عمود واحد ونشوف الأداء وقع قد إيه. وقع كتير = مهم.</li>
+  <li><b>في الـ early:</b> الرسوب قبل كده هو الأهم بفرق كبير (0.054)، وبعده المدرسة والنوع وتعليم الأم بقيم صغيرة.</li>
+  <li><b>في الـ mid-year:</b> G2 مسيطرة (0.411) وكل حاجة تانية بعيدة.</li>
+  <li><b>شرح طالب واحد (local):</b> في الموقع، كل مدخل بنرجّعه لقيمة عادية ونشوف التوقع اتغير قد إيه. ده بيوري إيه اللي بيزوّد أو بيقلل خطر <i>الطالب ده</i>.</li>
+</ul>
+<h2>8.6 الـ Insights (الـ rubric طالب 5 على الأقل)</h2>
+<table>
+<tr><th class="num">#</th><th>اللي لقيناه</th><th>المدرسة ممكن تعمل إيه</th></tr>
+<tr><td class="num">1</td><td>رسوب مرة واحدة بيوقّع النجاح من 85% لـ 52%</td><td>قعدة تخطيط مع الطلاب دول أول السنة</td></tr>
+<tr><td class="num">2</td><td>تلت سجلات الماث ساقطة، ضعف البرتغالي</td><td>حصص تقوية في الماث، تتجرب على فصل ونقارنه بفصل</td></tr>
+<tr><td class="num">3</td><td>20 من 21 اللي الموديل فوّتهم عمرهم ما رسبوا</td><td>ماتقصرش المتابعة على اللي ليهم تاريخ رسوب</td></tr>
+<tr><td class="num">4</td><td>بعد G1 وG2 اللي بيفوتوا بيقلوا من 21 لـ 6</td><td>جولة متابعة تانية بعد درجة G2</td></tr>
+<tr><td class="num">5</td><td>اللي مش عايزين جامعة بينجحوا 48% بس مقابل 81%</td><td>كلام عن الأهداف، وكمان المسارات المهنية</td></tr>
+</table>
+<p class="small">وفي Notebook 04 فيه 8 insights (منهم مجموعة الكحول، والـ threshold، ودعم المدرسة كـ selection effect).</p>
+<div class="box say"><span class="t">قولها كده</span>عملنا tuning لـ 4 موديلات بـ GridSearchCV، واخترنا بالـ cross-validation بس. على الـ test اللي الموديل عمره ما شافه، الـ early جاب macro-F1 0.53 مقابل 0.22 للـ baseline، والـ mid-year جاب 0.84 ومسك 87% من الساقطين. ومعظم اللي فاتوا كانوا عمرهم ما رسبوا قبل كده وسقطوا على الحافة.</div>
+<div class="qa"><div class="q">ليه macro-F1 مش accuracy؟</div><div class="a">عشان الـ imbalance: لو قلت Medium على طول هتاخد 50% accuracy ومش هتمسك ولا ساقط. الـ macro-F1 بيدّي التلات فئات نفس الوزن.</div></div>
+<div class="qa"><div class="q">يعني إيه ROC-AUC = 0.96؟</div><div class="a">لو جبت طالب ساقط وطالب ناجح عشوائي، الموديل هيدّي الساقط احتمال خطر أعلى في 96% من المرات.</div></div>
+</section>
+
+<!-- ============================================================ 9 DEPLOY -->
+<section class="chapter">
+<h1>9. الـ Deployment والموقع <span class="marks">6 درجات</span></h1>
+<div class="box warn"><span class="t">خلي بالك: 6 درجات، والموقع هو اللي هيتفتح قدامها</span>ده البند اللي المعيدة <b>هتشوفه بعينها</b>. الـ rubric طالب 6 حاجات، وكلهم عندنا. احفظ الجدول ده وشاور على كل حاجة وانت بتعرض.</div>
+<table>
+<tr><th style="width:36%">الـ rubric طالب</th><th>فين في موقعنا</th></tr>
+<tr><td>واجهة (Streamlit / Flask...)</td><td>Streamlit، 8 صفحات في 4 أقسام في الشريط الجانبي</td></tr>
+<tr><td>تفاعل حقيقي (إدخال يدوي أو CSV)</td><td><b>Single student</b> (فورم) + <b>Batch CSV scoring</b> (رفع ملف)</td></tr>
+<tr><td>توقعات حقيقية مش أرقام مكتوبة</td><td>الموقع بيحمّل الموديلات المحفوظة (<code>models/*.joblib</code>) ويتوقع لايف. وفيه test بيثبت إنه بيطلّع نفس أرقام التقييم بالظبط.</td></tr>
+<tr><td>رسومات تفاعلية + شرح للنتيجة</td><td>كل الرسومات Plotly (hover وzoom)، وكل توقع معاه "Why this prediction?"</td></tr>
+<tr><td>Validation + تعامل مع الأخطاء + نفس التجهيز</td><td>كل مدخل بيتشيك (المسموح والمدى)، والصفوف الغلط بتظهر في جدول بالسبب. والـ pipeline المحفوظة فيها التجهيز كله، فهو نفسه بتاع التدريب.</td></tr>
+<tr><td>لينك عام + GitHub + تعليمات تشغيل</td><td>Streamlit Community Cloud + الـ repo + README</td></tr>
+<tr><td><b>(Topic 3)</b> توقع درجة/خطر، رسومات مجموعات، شرح، و"مش أحكام نهائية"</td><td>Single student + Student groups + Why this prediction + الملحوظة في الشريط الجانبي وكل صفحة توقع</td></tr>
+</table>
+<div class="box warn"><span class="t">قبل المناقشة بـ 5 دقايق</span>افتح الموقع. المواقع المجانية على Streamlit بـ"تنام" لو محدش فتحها، وبتاخد حوالي 30 ثانية تصحى. جربه من نافذة incognito عشان تتأكد إنه public. ولو النت وقع، فيه <code>Run_Demo.cmd</code> بيشغّله على الجهاز.</div>
+<div class="box say"><span class="t">قولها كده</span>Student Lens موقع Streamlit مرفوع على Streamlit Cloud. بيحمّل الـ pipelines المحفوظة، فالتوقع بيعدي على نفس تجهيز التدريب بالظبط، وفيه test بيتأكد إنه بيطلّع نفس أرقام التقييم. تقدر تقيّم طالب واحد أو ملف CSV كامل، وكل صف بيتشيك، والصفوف الغلط بتظهر بالسبب.</div>
+<p>الشرح التفصيلي لكل صفحة ورسمة في <b>فصل 12</b>.</p>
+</section>
+
+<!-- ============================================================ 10 LIMITS -->
+<section class="chapter">
+<h1>10. القيود والتحسينات <span class="marks">2 درجة</span></h1>
+<p>ده جزء <b>إجباري</b>: 3 قيود على الأقل، و3 تحسينات على الأقل، كل تحسين: <b>ليه، إزاي، هنقيسه بإيه</b>، ومرتبين بالأولوية. ممنوع كلام عام زي "نستخدم موديل أحسن".</p>
+<h2>القيود (من التقرير §9)</h2>
+<ol>
+  <li><b>داتا صغيرة وقديمة:</b> مدرستين في بلد واحد سنة <span class="ltr">2005–06</span>، فممكن النتايج ماتنفعش في مكان تاني.</li>
+  <li><b>الغياب ماعندوش تاريخ:</b> ممكن يكون فيه غياب بعد وقت التوقع، فده ممكن يخلي موديل الـ early يبان أحسن من حقيقته.</li>
+  <li><b>الاحتمالات مش calibrated:</b> رقم 0.30 مش معناه بالظبط "30% فرصة يسقط".</li>
+  <li><b>المطابقة تقريبية:</b> البصمة من 13 إجابة مش هوية حقيقية، وأغلب الإجابات الطالب هو اللي قالها عن نفسه.</li>
+  <li>(كمان) موديل الـ early بيفوّت تقريباً نص الساقطين، والنتايج ارتباط مش سبب، والمجموعات متداخلة.</li>
+</ol>
+<h2>التحسينات بالأولوية</h2>
+<table>
+<tr><th style="width:21%">التحسين</th><th style="width:22%">ليه</th><th>إزاي</th><th style="width:21%">هنقيسه بإيه</th></tr>
+<tr><td><b>1. Calibration + threshold</b></td><td>الـ early بيفوّت 21 من 46</td><td>نعمل calibration على درجات الـ CV، ونختار الـ threshold من تكلفة إننا نفوّت طالب قصاد تكلفة الإنذار الكداب</td><td>Brier score، والـ recall والـ precision على داتا جديدة</td></tr>
+<tr><td><b>2. غياب لحد تاريخ محدد</b></td><td>الإجمالي الحالي ممكن فيه معلومة من المستقبل</td><td>نعيد الـ CV من غير الغياب، وبعدين نجمع غياب أول 4 أسابيع بس</td><td>التغيير في macro-F1 والـ High recall</td></tr>
+<tr><td><b>3. نختبر على مدارس وسنين تانية</b></td><td>مدرستين مش كفاية نثبت إن الموديل بينفع في أي حتة</td><td>ندرّب على مدرسة ونختبر على التانية، وبعدين على سنة بعدها</td><td>قد إيه الـ macro-F1 وقع، والـ recall حسب النوع والمنطقة</td></tr>
+</table>
+<p>وبعدهم: 4. موديلات بتفهم الترتيب (ordinal)، 5. شرح أغنى (زي SHAP)، 6. حماية للإنتاج (login، مراقبة). وقبل أي استخدام في مدرسة: نقلل الداتا اللي بنجمعها، ونحدد مين يشوفها، ونسمح بالاعتراض.</p>
+<div class="box say"><span class="t">قولها كده (احفظ 3 + 3)</span>القيود: الداتا صغيرة وقديمة ومن مدرستين بس؛ والغياب ماعندوش تاريخ فممكن يكون فيه معلومة من المستقبل؛ والاحتمالات مش calibrated. والتحسينات بالترتيب: نعمل calibration ونختار threshold حسب التكلفة ونقيسه بالـ Brier score والـ recall؛ نستخدم الغياب لحد تاريخ محدد ونقيس التغيير في macro-F1 والـ recall؛ ونختبر على مدرسة وسنة تانية ونقيس الأداء وقع قد إيه.</div>
+</section>
+
+<!-- ============================================================ 11 REPORT + INDIVIDUAL -->
+<section class="chapter">
+<h1>11. التقرير والـ Repo <span class="marks">1</span> والفهم الفردي <span class="marks">3</span></h1>
+<h2>التسليم (كله في فولدر <code>submission/</code>)</h2>
+<table>
+<tr><th style="width:34%">المطلوب</th><th>عندنا</th></tr>
+<tr><td>تقرير PDF مختصر</td><td><code>Project_Report.pdf</code> (9 أقسام: الداتا، التجهيز، الموديلات، النتايج، المجموعات، الموقع، الـ insights، القيود والتحسينات)</td></tr>
+<tr><td>Presentation</td><td><code>Student_Lens_Presentation.pptx</code> (فيه speaker notes)</td></tr>
+<tr><td>فيديو ديمو <span class="ltr">3–5</span> دقايق</td><td><code>AIE323_Student_Lens_Demo_Final.mp4</code> (4:02 دقيقة)</td></tr>
+<tr><td>كل حاجة في ملف واحد</td><td><code>AIE323_Topic3_Student_Lens_Final.zip</code></td></tr>
+<tr><td>Notebooks</td><td>5 notebooks متشغلين: 01 EDA · 02 التجهيز · 03 الموديلات والتقييم · 04 المجموعات والـ insights والتحسينات · 05 البونص</td></tr>
+<tr><td>Repo + README + requirements</td><td>GitHub، والـ README فيه جدول "rubric ← تلاقيه فين"</td></tr>
+</table>
+<h2>الفهم الفردي (3 درجات لكل واحد)</h2>
+<ul>
+  <li><b>ابدأ بالفكرة وبعدين الرقم:</b> "استخدمنا macro-F1 عشان الفئات مش متساوية، والـ early واخد 0.53 مقابل 0.22 للـ baseline."</li>
+  <li><b>قول "ليه" مش بس "إيه":</b> كل قرار في الملف ده ليه سبب، قوله.</li>
+  <li><b>خليك صريح في نقط الضعف:</b> "الـ early ضعيف لأن الداتا مفيهاش اللي بيحصل خلال السنة" أحسن بكتير من إنك تخبي.</li>
+  <li><b>لو مش عارف:</b> قول اللي تعرفه عن الحاجة القريبة، و<b>ماتألفش رقم</b>.</li>
+</ul>
+<div class="box warn"><span class="t">خلي بالك</span>كل واحد لازم يكون فاتح الموقع بنفسه قبل كده ولف على الـ 8 صفحات. لو المعيدة قالتلك "وريني الحتة الفلانية"، لازم تعرف هي فين.</div>
+</section>
+
+<!-- ============================================================ 12 SITE TOUR -->
+<section class="chapter">
+<h1>12. جولة في الموقع صفحة صفحة</h1>
+<p>الموقع اسمه <b>Student Lens</b>، لونه بنفسجي. على الشمال (الشريط الجانبي) فيه <b>8 صفحات في 4 أقسام</b>:</p>
+<table>
+<tr><th>القسم</th><th>الصفحات</th><th>بيغطي أنهي بند</th></tr>
+<tr><td><b>Overview</b></td><td>Home · Explore the data</td><td>الداتا والـ EDA</td></tr>
+<tr><td><b>Predict</b></td><td>Single student · Batch CSV scoring</td><td>الـ Deployment (إدخال يدوي + CSV)</td></tr>
+<tr><td><b>Insights</b></td><td>Student groups · Model performance</td><td>الـ Clustering، التقييم، الـ feature selection</td></tr>
+<tr><td><b>Bonus</b></td><td>What-if simulator · AI assistant</td><td>البونص</td></tr>
+</table>
+<p>وتحت في الشريط الجانبي على طول ملحوظة: <span class="ltr">"Estimates guide support..."</span> ومعناها: "التقديرات بتساعد في الدعم، بس مش أحكام نهائية ولا دليل على سبب" شاور عليها، دي الـ disclaimer المطلوب.</p>
+
+<div class="site">
+<h3>① Home <span class="where">Overview</span></h3>
+<figure class="small"><img src="../../reports/figures/student_lens.png"><figcaption>الصفحة الرئيسية.</figcaption></figure>
+<p><b>بتمثل إيه:</b> ملخص المشروع كله في صفحة: السؤال، الداتا، والفرق بين النسختين.</p>
+<ul>
+  <li><b>العنوان:</b> <span class="ltr">"How early can we spot a failing grade?"</span>، وجنبه رقم <b>230</b> = السجلات اللي درجتها النهائية أقل من 10.</li>
+  <li><b>مربع "Failing records identified"</b> (المربعات الصغيرة): كل مربع = طالب ساقط في الـ test (46). المربعات الملونة = اللي الموديل مسكهم. <b>من غير درجات: 25 من 46</b>، <b>بـ G1 وG2: 40 من 46</b>. <b>دي أهم رسمة تشرحها</b>: بتوري الـ recall بالشكل.</li>
+  <li><b>4 أرقام:</b> عدد السجلات (1,044)، نسبة النجاح (78%)، Macro-F1 من غير درجات (0.533) وبالدرجات (0.842).</li>
+  <li><b>رسمة "Risk by final grade"</b> (عواميد أفقية): كام سجل في كل فئة: High 230 (22%)، Medium 520 (50%)، Low 294 (28%).</li>
+  <li><b>رسمة "Final grades by subject"</b> (histogram): توزيع الدرجات للماث والبرتغالي فوق بعض، والخط المنقط = درجة النجاح. باين إن الماث أصعب وفيه أصفار أكتر.</li>
+  <li><b>"What stands out in the data"</b> (3 كروت): النجاح <span class="ltr">85% → 52%</span> بعد رسوب واحد؛ <span class="ltr">81% vs 48%</span> مع وبدون نية جامعة؛ <span class="ltr">33% vs 15%</span> سقوط الماث والبرتغالي.</li>
+  <li><b>"Where to go next"</b>: روابط سريعة للصفحات، وتحت <b>"Data source and evaluation protocol"</b> فيها المصدر والبصمة والتقسيم.</li>
+</ul>
+<div class="box say"><span class="t">قول قدام المعيدة</span>"دي الصفحة الرئيسية. المشروع بيسأل نقدر نعرف بدري قد إيه إن طالب هيسقط. المربعات دي هي الـ 46 طالب الساقطين في الـ test: من غير درجات مسكنا 25، ولما ضفنا درجات الفترتين مسكنا 40. يعني كل ما نستنى أكتر بنبقى أدق، بس بيبقى فاضل وقت أقل نساعد الطالب."</div>
+</div>
+
+<div class="site">
+<h3>② Explore the data <span class="where">Overview · EDA</span></h3>
+<p><b>بتمثل إيه:</b> الـ EDA بس <b>تفاعلي</b>. فيه فلاتر في الشريط الجانبي (المادة، المدرسة، النوع)، وفوق 4 أرقام بتتغير مع الفلتر (عدد السجلات، متوسط الدرجة، نسبة النجاح، نسبة الـ High).</p>
+<table>
+<tr><th style="width:26%">التاب</th><th>الرسمة بتوري إيه</th></tr>
+<tr><td><b>Grade by attribute</b></td><td><b>Box plot</b>: تختار أي عمود (مثلاً failures) وتشوف توزيع الدرجة لكل قيمة. الصندوق = النص اللي في النص من الدرجات، والخط جواه = الوسيط، والخط الأحمر = درجة النجاح. وتحتها جدول بالأرقام.</td></tr>
+<tr><td><b>Risk mix by attribute</b></td><td><b>عواميد متكدسة</b> لـ 100%: لكل قيمة، نسبة High وMedium وLow. مثلاً كل ما الرسوب يزيد، الأحمر يكبر.</td></tr>
+<tr><td><b>Two-attribute heatmap</b></td><td>نسبة النجاح لعمودين مع بعض (مثلاً المدرسة × وقت الفراغ). أخضر = نجاح عالي، أحمر = واطي. وتحتها عدد السجلات في كل خانة لأن الخانات الصغيرة مش موثوقة.</td></tr>
+<tr><td><b>Correlations</b></td><td>مصفوفة الـ correlation بين الأعمدة الرقمية والدرجات. Spearman افتراضي، وتقدر تبدّل لـ Pearson. باين إن G1 وG2 مرتبطين جامد بـ G3.</td></tr>
+</table>
+<div class="box say"><span class="t">جرّب قدامها</span>افتح تاب <b>Grade by attribute</b> واختار <b>failures</b>: هتلاقي الصناديق بتنزل تحت خط النجاح مع زيادة الرسوب. وبعدين في الشريط الجانبي سيب <b>Math</b> بس، والأرقام فوق هتتغير.</div>
+</div>
+
+<div class="site">
+<h3>③ Single student <span class="where">Predict · Deployment</span></h3>
+<p><b>بتمثل إيه:</b> تدخّل بيانات طالب واحد وتاخد توقع من الموديلات الحقيقية + شرح.</p>
+<ol class="steps">
+  <li><b>"Choose what the model may see":</b> تختار <b>Early</b> (من غير درجات) أو <b>Mid-year</b> (بـ G1 وG2).</li>
+  <li><b>"Start from a profile":</b> تبدأ من طالب "عادي" (الوسيط) أو من <b>سجل حقيقي من الـ test</b> برقمه، وتدوس <b>Apply pre-fill</b>.</li>
+  <li><b>الفورم:</b> كل بيانات الطالب، تقدر تعدّل أي حاجة، وبعدين <b>Predict</b>.</li>
+</ol>
+<p><b>النتيجة فيها:</b></p>
+<ul>
+  <li><b>مستوى الخطر</b> (High / Medium / Low) ومسطرة من 0 لـ 20 عليها <b>الدرجة المتوقعة</b> ومنطقة مظللة = الغلط المعتاد (± RMSE).</li>
+  <li><b>"How sure is the classifier?"</b>: عواميد بالاحتمال لكل فئة.</li>
+  <li><b>Behaviour group</b>: الطالب ده في أنهي مجموعة سلوك، ونسبة الـ High فيها.</li>
+  <li><b>"Why this prediction?"</b> (تابين: الخطر والدرجة): عواميد الشرح. <b>الأحمر بيزوّد الخطر / يقلل الدرجة، والأزرق العكس</b>. اتحسبت بإننا نرجّع كل مدخل لقيمة عادية ونشوف التوقع اتغير قد إيه.</li>
+  <li>في الـ early لو الطالب مش Low، بيظهر اقتراح: "لما G1 وG2 ييجوا استخدم mid-year لأنه أدق".</li>
+</ul>
+<div class="box num-box"><span class="t">الديمو الجاهز (جربناه)</span>اختار <b>A real record from the test set</b> ← رقم <b>7</b> ← Apply pre-fill. الدرجة الحقيقية <b>11 (Medium)</b>.<br>
+<b>Early:</b> بيقول <span class="tag hi">High</span> ودرجة <b>10.6</b>. ← بدّل لـ <b>Mid-year</b> واعمل Predict تاني: <span class="tag me">Medium</span> ودرجة <b>11.9</b>. الفئة بقت صح بعد ما الدرجات دخلت.</div>
+<div class="box warn"><span class="t">خلي بالك</span>ممكن المعيدة تسأل: "إزاي الدرجة 10.6 (ناجح) والخطر High؟" الإجابة: <b>دول موديلين منفصلين</b> (classifier للفئة وregressor للدرجة)، فممكن يختلفوا، والموقع بيقول كده تحت المسطرة. والدرجة 10.6 قريبة من الحد، والغلط المعتاد ±3.</div>
+</div>
+
+<div class="site">
+<h3>④ Batch CSV scoring <span class="where">Predict · Deployment</span></h3>
+<p><b>بتمثل إيه:</b> تقييم فصل كامل مرة واحدة من ملف CSV (ملفات UCI الأصلية شغالة على طول).</p>
+<ul>
+  <li><b>"File format and template":</b> الأعمدة المطلوبة والقيم المسموحة، وزرار تنزّل ملف عينة 25 سجل.</li>
+  <li><b>Upload</b> أو علّم على <b>"use the 209 held-out test-set records"</b>.</li>
+  <li><b>Validation:</b> الصفوف الغلط بتتشال وتظهر في جدول بالعمود والسبب. ولو الملف أكبر من 5 MB أو مش CSV، بيقول رسالة واضحة.</li>
+  <li><b>النتايج:</b> 4 أرقام (كام High / Medium / Low، ومتوسط الدرجة)، ورسمة <b>"Probability of High risk"</b> (histogram: كام طالب عند كل احتمال)، ورسمة <b>"Predicted risk by behaviour group"</b>، وجدول مترتب من الأخطر للأأمن، وزرار <b>Download scored CSV</b>.</li>
+  <li>لو فيه عمود G3 في الملف، بيقارن التوقع بالحقيقة.</li>
+</ul>
+<div class="box num-box"><span class="t">الديمو الجاهز</span>اختار <b>Mid-year</b> ← علّم على الـ 209 سجل ← هيقول <b>Risk accuracy 84.2%</b> و<b>Grade MAE 0.85</b>. دي نفس أرقام التقييم، ودليل إن الموقع بيستخدم الموديل الحقيقي.</div>
+<div class="box warn"><span class="t">خلي بالك</span>لو رفعت ملف UCI الأصلي كله، الأرقام هتطلع أعلى، لأن فيه سجلات الموديل اتدرب عليها. الموقع نفسه بيقول إنها <b>مش test result</b>. للديمو استخدم الـ 209.</div>
+</div>
+
+<div class="site">
+<h3>⑤ Student groups <span class="where">Insights · Clustering</span></h3>
+<p><b>بتمثل إيه:</b> نتيجة الـ Clustering: الـ 4 مجموعات سلوك (K-Means على 17 عمود، من غير درجات).</p>
+<ul>
+  <li><b>4 كروت</b> فوق: كل مجموعة باسمها وحجمها ومتوسط درجتها ونسبة النجاح ونسبة الـ High (وشريط أحمر بيوضحها).</li>
+  <li><b>4 أرقام:</b> <span class="ltr">k = 4</span>، الـ Silhouette بتاع K-Means (0.124) وبتاع Ward (0.124)، والاتفاق بينهم <span class="ltr">ARI = 0.67</span>. وتحتهم ملحوظة إن 0.12 معناه المجموعات متداخلة.</li>
+  <li><b>جدول "Group outcomes"</b>.</li>
+</ul>
+<table>
+<tr><th style="width:24%">التاب</th><th>الرسمة بتوري إيه</th></tr>
+<tr><td><b>Map (PCA)</b></td><td>كل نقطة = سجل، على أهم بعدين من الـ PCA. تلوّن بالمجموعة أو بالخطر. البعدين دول بيعرضوا 23% بس من المعلومات، فالتداخل في الرسمة جزء منه من الرسم نفسه.</td></tr>
+<tr><td><b>Behaviour profiles</b></td><td><b>Heatmap</b>: كل مجموعة بتختلف عن المتوسط قد إيه في كل سلوك (أحمر أعلى، أزرق أقل). و<b>Radar</b>: تختار مجموعة وتشوف شكلها.</td></tr>
+<tr><td><b>Risk mix</b></td><td>نسبة High/Medium/Low جوه كل مجموعة.</td></tr>
+<tr><td><b>Grade distribution</b></td><td><b>Violin</b>: شكل توزيع الدرجات في كل مجموعة، مع خط النجاح.</td></tr>
+</table>
+<p><b>"How k was chosen"</b> (تحت): رسمة <b>Elbow</b> ورسمة <b>Silhouette</b> لـ k من 2 لـ 10، والسبب إن k = 4.</p>
+<div class="box say"><span class="t">قول قدام المعيدة</span>"عملنا clustering على السلوك بس من غير الدرجات، وطلعلنا 4 مجموعات. وبعدين بصينا على درجاتهم: مجموعة اللي مش عايزين جامعة نصهم High risk، ومجموعة الكحول القليل 15% بس. الـ silhouette قليل، يعني المجموعات متداخلة، فدي وصف للعادات مش حكم على طالب."</div>
+</div>
+
+<div class="site">
+<h3>⑥ Model performance <span class="where">Insights · الخوارزميات والتقييم</span></h3>
+<p><b>بتمثل إيه:</b> كل نتايج التقييم، ومقسومة early / mid-year (تختار فوق). <b>كل الأرقام من التدريب المحفوظ، مش مكتوبة بالإيد.</b></p>
+<p>فوق: Macro-F1، Balanced accuracy، Accuracy، ROC-AUC، High recall، High precision، PR-AUC، وتحت كل رقم الفرق عن الـ baseline.</p>
+<table>
+<tr><th style="width:23%">التاب</th><th>بيوري إيه</th></tr>
+<tr><td><b>Model comparison</b></td><td>عواميد الـ 7 classifiers بالـ CV macro-F1 (والخط الصغير = الاختلاف بين الـ folds)، وجدول بعد الـ GridSearch بأحسن إعدادات، وقاعدة الاختيار.</td></tr>
+<tr><td><b>Confusion matrix</b></td><td>الحقيقة قصاد التوقع، بالنسبة أو بالعدد (فيه زرار). الغلط تقريباً دايماً في الفئة اللي جنبها.</td></tr>
+<tr><td><b>ROC / PR curves</b></td><td>منحنى ROC (كل ما يبعد عن الخط القطري أحسن) ومنحنى Precision-Recall لفئة High قصاد الخط العشوائي.</td></tr>
+<tr><td><b>Feature importance</b></td><td>أهم 15 عمود بالـ permutation importance. في الـ early: failures فوق خالص؛ في الـ mid-year: G2.</td></tr>
+<tr><td><b>Feature selection</b></td><td>الـ 8 طرق selection (فصل 6.6)، ورقم جوه العمود = عدد الأعمدة.</td></tr>
+<tr><td><b>Grade regression</b></td><td>RMSE وMAE وR² ونسبة "في حدود ±2"، ورسمة <b>المتوقع قصاد الحقيقي</b> (كل ما النقط قريبة من الخط القطري أحسن). النقط على الشمال = طلاب درجتهم صفر.</td></tr>
+<tr><td><b>Error analysis</b></td><td>عدد كل نوع غلط (صح، فوّتنا High، إنذار كداب، لخبطة Medium/Low)، وجدول بالطلاب الساقطين اللي فاتوا وشكلهم إيه.</td></tr>
+</table>
+<div class="box say"><span class="t">جرّب قدامها</span>افتح <b>Model comparison</b> وقول: "دي 6 موديلات + baseline، وده الـ tuning". وبعدين <b>Feature importance</b>: "الرسوب أهم حاجة في الـ early". وبدّل لـ <b>Mid-year</b>: "G2 مسيطرة". وبعدين <b>Error analysis</b>: "اللي بيفوتوا معظمهم عمرهم ما رسبوا قبل كده".</div>
+</div>
+
+<div class="site">
+<h3>⑦ What-if simulator و ⑧ AI assistant <span class="where">Bonus</span></h3>
+<p>مشروحين بالتفصيل في الفصلين الجايين.</p>
+</div>
+</section>
+
+<!-- ============================================================ 13 ASSISTANT -->
+<section class="chapter">
+<h1>13. البونص 1: الـ AI Assistant <span class="marks bonus">1.5 درجة</span></h1>
+<h2>المطلوب</h2>
+<p>مساعد جوه الموقع بيجاوب على أسئلة بالكلام العادي عن الداتا والموديلات، <b>متوصل بالداتا الحقيقية</b>، <b>مابيألفش</b>، و<b>3 أسئلة على الأقل متأكدين من إجابتها</b>.</p>
+<h2>بيشتغل إزاي (ببساطة)</h2>
+<div class="box idea"><span class="t">الفكرة: الـ Tools</span>المساعد <b>عمره ما بيجاوب من دماغه</b>. عنده <b>9 tools</b> = دوال صغيرة بتحسب الإجابة من الداتا والموديلات الحقيقية <b>وقت السؤال</b>:<br>
+نظرة عامة على الداتا · إحصائيات حسب مجموعة · correlation · أداء الموديلات · أهمية الأعمدة · ملخص المجموعات · فلترة طلاب بشروط · توقع لسيناريو بالموديل الحقيقي · تعريف فئات الخطر.<br>
+المساعد بيفهم السؤال ← يختار الـ tool ← يشغّلها ← يكتب الإجابة من نتيجتها، و<b>بيوريك الدليل</b>.</div>
+<ul>
+  <li><b>في 2 engines بنفس الـ tools:</b>
+    <ul>
+      <li><b>Offline grounded engine</b> (الافتراضي، مش محتاج نت ولا API key): بيفهم السؤال بقواعد وكلمات مفتاحية.</li>
+      <li><b>Claude</b> (اختياري لو فيه API key): Claude بيفهم السؤال ويختار الـ tools، بس <b>ممنوع يقول رقم ماجاش من tool</b>. ولو الـ API وقع، بيرجع للـ offline أوتوماتيك.</li>
+    </ul></li>
+  <li>لو السؤال فيه شرط مش فاهمه، <b>بيقول كده ومش بيدّي رقم</b>. والأسئلة اللي بره الموضوع بيرفضها بأدب.</li>
+</ul>
+<h2>في الموقع</h2>
+<ul>
+  <li>فوق: <b>Engine</b> شغال إيه (offline أو Claude). وفي الشريط الجانبي زرار تشغيل Claude وزرار Clear chat.</li>
+  <li><b>تاب Chat:</b> 6 أسئلة جاهزة تدوس عليها، أو تكتب سؤالك. كل إجابة تحتها <b>"Evidence: N tool call(s)"</b>: افتحها هتلاقي اسم الـ tool والنتيجة الخام.</li>
+  <li><b>تاب "Verify answers against ground truth":</b> زرار <b>Run verification</b> بيسأل المساعد أسئلة ثابتة، وبيحسب الإجابة الصح <b>لوحده</b> من ملفات الـ CSV الخام والنتايج المحفوظة، ويقارن. النتيجة: <b>21 / 21 facts verified across 9 questions</b>.</li>
+</ul>
+<table>
+<tr><th>سؤال تجربه</th><th>الإجابة الصح</th></tr>
+<tr><td>How many students are in the dataset and how many are high risk?</td><td>1,044 سجل، <b>230</b> منهم High (22%)</td></tr>
+<tr><td>How many students with exactly two past failures are high risk?</td><td><b>22 من 33</b></td></tr>
+<tr><td>Which model performed best?</td><td>Gradient Boosting من غير درجات (0.533)، Random Forest بالدرجات (0.842)</td></tr>
+<tr><td>What is the average final grade by study time?</td><td><span class="ltr">10.58 / 11.34 / 12.49 / 12.27</span></td></tr>
+</table>
+<div class="box say"><span class="t">قول قدام المعيدة</span>"المساعد مش بيألف أرقام، لأنه مابيجاوبش غير من خلال 9 tools بتحسب من الداتا والموديلات بتاعتنا. وده الدليل تحت كل إجابة. وتاب Verify بيقارن إجاباته بحسابات مستقلة من الداتا الخام: 21 من 21 صح."</div>
+<div class="box warn"><span class="t">خلي بالك</span>ماتقولش "ده ChatGPT" أو "الـ AI عارف الإجابة". قول: <b>"بيجاوب من خلال tools بتحسب من داتا المشروع، وClaude اختياري"</b>.</div>
+</section>
+
+<!-- ============================================================ 14 WHAT-IF -->
+<section class="chapter">
+<h1>14. البونص 2: الـ What-if Simulator <span class="marks bonus">1.5 درجة</span></h1>
+<h2>المطلوب</h2>
+<p>أدوات (sliders واختيارات) تغيّر بيها المدخلات، <b>تشغّل الموديل الحقيقي</b>، تقارن الأصلي بالمعدّل برسومات، <b>3 سيناريوهات على الأقل مشروحة</b>، وتوضح إن ده <b>مش سببية</b>.</p>
+<p>أول الصفحة فيه ملحوظة: <span class="ltr"><b>"Associations only."</b></span> (يعني "ارتباط بس") يعني التغيير بيوريك الموديل بيرد إزاي، مش بيثبت إن نفس التغيير هيرفع درجة طالب حقيقي. وتختار early أو mid-year.</p>
+<h2>الـ 5 تابات</h2>
+<table>
+<tr><th style="width:21%">التاب</th><th>بيعمل إيه</th></tr>
+<tr><td><b>Individual what-if</b></td><td>تختار طالب (عادي أو حقيقي من الـ test) وتغيّر حاجات زي المذاكرة والغياب والكحول والدعم (وG1/G2 في mid-year). على اليمين: <b>"What you changed"</b>، والأصلي جنب المعدّل (الفئة والدرجة والمجموعة)، ومسطرة عليها الدرجتين، وعواميد الاحتمالات قبل وبعد.</td></tr>
+<tr><td><b>Guided scenarios</b></td><td>5 سيناريوهات جاهزة (A لـ E)، كل واحد بحكايته.</td></tr>
+<tr><td><b>Sensitivity curve</b></td><td>تثبّت طالب وتحرّك <b>عمود واحد</b> على مداه كله، وتشوف منحنى الاحتمالات ومنحنى الدرجة.</td></tr>
+<tr><td><b>Group intervention</b></td><td>تطبق تغيير على <b>مجموعة طلاب حقيقيين</b> (مثلاً "اللي بيذاكروا أقل من ساعتين" ← "المذاكرة +1")، وتشوف عدد High/Medium/Low قبل وبعد.</td></tr>
+<tr><td><b>Decision threshold</b></td><td>slider للـ threshold بتاع High، وتشوف على الـ 209 سجل: كام مسكنا، كام فوّتنا، كام إنذار كداب، والـ recall والـ precision. ده "what-if" على <b>إعدادات التحليل</b> نفسها.</td></tr>
+</table>
+<h2>الـ 5 سيناريوهات (احفظ 3 على الأقل: A وC وE)</h2>
+<table>
+<tr><th class="num">#</th><th style="width:28%">التغيير</th><th style="width:27%">النتيجة</th><th>التفسير</th></tr>
+<tr><td class="num">A</td><td>طالب رسب مرتين وغايب كتير ومش عايز جامعة، بقى يذاكر ويحضر وعايز جامعة</td><td>P(High) من <span class="ltr">60.8% → 53.6%</span>، لسه High، والدرجة <span class="ltr">8.2 → 8.5</span></td><td>الرسوب مرتين مش بيتمسح، وهو أهم حاجة في الـ early</td></tr>
+<tr><td class="num">B</td><td>الغياب من 30 لـ 0</td><td>الخطر تقريباً زي ما هو (8%)، والدرجة <span class="ltr">12.5 → 13.2</span></td><td>الغياب علاقته ضعيفة بالنتيجة في الداتا دي</td></tr>
+<tr><td class="num">C <span class="star">★</span></td><td>طالب رسب مرة، ياخد دعم مدرسة ودروس ويذاكر أكتر</td><td>P(High) <span class="ltr">39.4% → 39.1%</span>، مااتحركش</td><td><b>أوضح مثال إن ده مش سببية</b>: في الداتا الدعم بيروح للضعاف، فالموديل مش شايفه بيحسّن</td></tr>
+<tr><td class="num">D</td><td>طالب عادي بقى يخرج كتير وكحول عالي</td><td>الدرجة <span class="ltr">13.1 → 12.0</span>، وانتقل لمجموعة "Higher social and alcohol use"</td><td>بيوري إن الـ clustering كمان بيتأثر</td></tr>
+<tr><td class="num">E <span class="star">★</span></td><td>(mid-year) G2 وقعت من 12 لـ 7</td><td>من <span class="tag me">Medium</span> لـ <span class="tag hi">High</span>: P(High) <span class="ltr">0.1% → 55.1%</span>، والدرجة <span class="ltr">13.0 → 7.7</span></td><td>الدرجة الأخيرة أقوى إشارة في الـ mid-year</td></tr>
+</table>
+<figure class="small"><img src="../../reports/figures/fig29_whatif_scenarios.png"><figcaption>السيناريوهات: P(High) والدرجة المتوقعة قبل وبعد.</figcaption></figure>
+<div class="box say"><span class="t">قول قدام المعيدة</span>"الـ simulator بيشغّل الموديلات الحقيقية على الطالب قبل وبعد التغيير. مثلاً لما G2 تقع من 12 لـ 7 الطالب بيتحول من Medium لـ High. بس لما ندّيه دعم مدرسة الخطر مابيتحركش، لأن في الداتا الدعم بيتدّى للطلاب الضعاف أصلاً. وعشان كده بنقول إن ده ارتباط مش سبب."</div>
+<div class="box warn"><span class="t">خلي بالك</span>ماتقولش "لو الطالب ذاكر أكتر هينجح". قول: <b>"الموديل بيتوقع درجة أعلى، بس ده مش إثبات إن المذاكرة هي السبب؛ عشان نثبت محتاجين تجربة حقيقية"</b>.</div>
+</section>
+
+<!-- ============================================================ 15 INTEGRATION -->
+<section class="chapter">
+<h1>15. البونص 3: التكامل والـ Testing <span class="marks bonus">2 درجة</span></h1>
+<p>المطلوب: البونصين <b>متجربين</b> و<b>مشروحين</b> و<b>جوه الموقع المرفوع</b> والـ repo والديمو.</p>
+<ul>
+  <li><b>جوه الموقع اللايف:</b> الاتنين صفحات في قسم <b>Bonus</b>، وبيستخدموا نفس الموديلات المحفوظة اللي باقي الموقع بيستخدمها.</li>
+  <li><b>85 test أوتوماتيك</b> (pytest)، منهم:
+    <ul>
+      <li>إجابات المساعد مطابقة للحقيقة المحسوبة لوحدها (21/21)، ورفض الأسئلة اللي بره الموضوع.</li>
+      <li>منطق الـ what-if، وإن الموديلات المرفوعة بتطلّع نفس أرقام التقييم، وإن مفيش بصمة في التدريب والاختبار مع بعض.</li>
+      <li>إن كل صفحة في الموقع بتفتح من غير أخطاء، وخطوات الديمو نفسها.</li>
+    </ul></li>
+  <li><b>الشرح:</b> Notebook 05 فيه أسئلة المساعد والسيناريوهات، والتقرير §7 فيه جدول الأسئلة وجدول السيناريوهات، وفيديو الديمو بيوريهم.</li>
+  <li><b>تاب Verify</b> في الموقع نفسه = testing تقدر توريه للمعيدة لايف.</li>
+</ul>
+<div class="box say"><span class="t">قولها كده</span>البونصين جوه الموقع المرفوع وبيستخدموا نفس الموديلات المحفوظة. وعليهم 85 test أوتوماتيك، والمساعد فيه تاب Verify لايف، وNotebook 05 والتقرير بيشرحوا السيناريوهات.</div>
+</section>
+
+<!-- ============================================================ 16 DEMO -->
+<section class="chapter">
+<h1>16. سيناريو العرض قدام المعيدة (حوالي 5 دقايق)</h1>
+<p>ده الترتيب المقترح لما نفتح الموقع. كل خطوة فيها تدوس على إيه وتقول إيه.</p>
+<ol class="steps">
+  <li><b>Home (30 ثانية):</b> السؤال، الـ 1,044 سجل، ومربعات <b>25 من 46</b> قصاد <b>40 من 46</b>. "كل ما نستنى الدرجات بنبقى أدق." وشاور على الملحوظة في الشريط الجانبي.</li>
+  <li><b>Explore (30 ثانية):</b> Grade by attribute ← failures. "الرسوب أقوى إشارة."</li>
+  <li><b>Single student (دقيقة):</b> سجل test رقم 7 ← Apply pre-fill ← Early ← Predict: <b>High / 10.6</b>. افتح "Why this prediction?". ← بدّل Mid-year ← Predict: <b>Medium / 11.9</b>، والحقيقة 11.</li>
+  <li><b>Batch CSV (30 ثانية):</b> Mid-year ← علّم على الـ 209 ← <b>84.2%</b> و<b>MAE 0.85</b>، وزرار التحميل.</li>
+  <li><b>Student groups (30 ثانية):</b> الـ 4 كروت: "مجموعة اللي مش عايزين جامعة 52% High". وشاور على الـ silhouette وقول إنه قليل بصراحة.</li>
+  <li><b>Model performance (30 ثانية):</b> Model comparison ثم Feature importance.</li>
+  <li><b>What-if (دقيقة):</b> Guided scenarios: <b>A</b> و<b>C</b> في early، وبعدين بدّل mid-year وجرب <b>E</b>. وممكن تحرّك الـ threshold slider.</li>
+  <li><b>AI assistant (دقيقة):</b> دوس على سؤال جاهز ← افتح Evidence ← تاب Verify ← Run verification ← <b>21/21</b>.</li>
+</ol>
+<div class="box warn"><span class="t">قبل العرض</span>
+☐ افتح الموقع قبلها بـ 5 دقايق عشان يصحى · ☐ جرّبه من incognito · ☐ كل واحد عارف الـ 8 صفحات · ☐ الفيديو والتقرير والسلايدز في <code>submission/</code> جاهزين · ☐ لو النت وقع: <code>Run_Demo.cmd</code>.</div>
+</section>
+
+<!-- ============================================================ 17 CHEAT -->
+<section class="chapter">
+<h1>17. ملخص الأرقام في صفحة</h1>
+<div class="two">
+<div>
+<h3>الداتا</h3>
+<ul>
+<li>UCI، مدرستين في البرتغال، <span class="ltr">2005–06</span></li>
+<li>1,044 سجل = 395 ماث + 649 برتغالي</li>
+<li>662 بصمة، 366 في الملفين</li>
+<li>30 معلومة + G1 وG2 وG3 (من 0 لـ 20، النجاح 10)</li>
+<li>مفيش missing ولا duplicates؛ 53 صفر</li>
+<li>النجاح 78%؛ سقوط الماث 33% والبرتغالي 15%</li>
+</ul>
+<h3>الخطر</h3>
+<ul>
+<li>High 0–9 (230، 22%) · Medium 10–13 (520، 50%) · Low 14–20 (294، 28%)</li>
+<li>من درجة النجاح ومقياس Erasmus</li>
+</ul>
+<h3>التجهيز</h3>
+<ul>
+<li>grouped stratified split: <span class="ltr">835 / 209</span></li>
+<li>Pipeline + grouped 5-fold CV</li>
+<li>9 features جديدة؛ 8 طرق selection، ولا واحدة غلبت</li>
+<li>class_weight balanced، من غير SMOTE</li>
+</ul>
+</div>
+<div>
+<h3>النتايج (test)</h3>
+<ul>
+<li>Baseline: <span class="ltr">macro-F1 0.222</span></li>
+<li>Early (GB): <span class="ltr">0.533 · recall 0.54 · AUC 0.72</span></li>
+<li>Mid-year (RF): <span class="ltr">0.842 · recall 0.87 · AUC 0.96</span></li>
+<li>مسك الساقطين: <span class="ltr">25/46 → 40/46</span></li>
+<li>RMSE: <span class="ltr">3.81 → 3.18 → 1.25</span> · R²: <span class="ltr">0.30 → 0.89</span></li>
+</ul>
+<h3>المجموعات (K-Means، k = 4)</h3>
+<ul>
+<li>Lower alcohol use 57% (15% High)</li>
+<li>Higher social and alcohol use 24% (27%)</li>
+<li>Receiving school support 11% (25%)</li>
+<li>No higher-ed plans 9% (52%)</li>
+<li>Silhouette 0.124 · ARI مع Ward 0.67</li>
+</ul>
+<h3>الموقع والبونص</h3>
+<ul>
+<li>Student Lens: 8 صفحات، Streamlit Cloud</li>
+<li>Assistant: 9 tools، 21/21 معلومة على 9 أسئلة</li>
+<li>What-if: 5 تابات، 5 سيناريوهات (A–E)</li>
+<li>85 test أوتوماتيك</li>
+<li>الديمو: سجل 7 ← <span class="ltr">High 10.6 → Medium 11.9</span>؛ Batch ← <span class="ltr">84.2%, MAE 0.85</span></li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============================================================ 18 DON'T -->
+<section class="chapter">
+<h1>18. حاجات ماتقولهاش</h1>
+<table>
+<tr><th style="width:42%">ماتقولش</th><th>قول بدالها</th></tr>
+<tr><td>"الكحول <b>بيسبب</b> السقوط."</td><td>"الكحول <b>مرتبط</b> بدرجات أقل في الداتا دي، مانقدرش نثبت إنه السبب."</td></tr>
+<tr><td>"الموديل عارف إن الطالب ده هيسقط."</td><td>"الموديل بيقدّر احتمال، ومش حكم نهائي."</td></tr>
+<tr><td>"عندنا 662 طالب."</td><td>"662 profile key، ممكن طالبين يبقى ليهم نفس البصمة."</td></tr>
+<tr><td>"اللي جابوا صفر سابوا المدرسة."</td><td>"السبب مش معروف، فسبناهم كسقوط."</td></tr>
+<tr><td>"الـ early دقته 54% يبقى وحش."</td><td>"Macro-F1 0.53 مقابل 0.22 للـ baseline، ومحدود لأن الداتا مفيهاش اللي بيحصل خلال السنة."</td></tr>
+<tr><td>"استخدمنا SMOTE / SHAP."</td><td>"استخدمنا class weights، وpermutation importance + شرح بالـ perturbation. والـ SHAP في التحسينات."</td></tr>
+<tr><td>"اخترنا الموديل اللي جاب أحسن نتيجة في الـ test."</td><td>"اخترنا بالـ cross-validation بس، والـ test اتستخدم مرة واحدة في الآخر."</td></tr>
+<tr><td>"دعم المدرسة بيخلي الطلاب أوحش."</td><td>"Selection effect: الدعم بيتدّى للضعاف أصلاً."</td></tr>
+<tr><td>"شلنا الـ outliers."</td><td>"سبناهم لأنهم حقيقيين، وعملنا log للغياب."</td></tr>
+<tr><td>"المجموعات منفصلة بوضوح."</td><td>"الـ silhouette قليل والمجموعات متداخلة، فهي وصف مش تصنيف للطالب."</td></tr>
+<tr><td>"المساعد ده ChatGPT."</td><td>"بيجاوب من خلال tools بتحسب من داتا المشروع، وClaude اختياري."</td></tr>
+<tr><td>"لو ذاكر أكتر هينجح."</td><td>"الموديل بيتوقع درجة أعلى، بس ده مش إثبات سبب."</td></tr>
+</table>
+<div class="box say"><span class="t">آخر نصيحة</span>اتكلم ببساطة: قول الفكرة، وبعدين السبب، وبعدين الرقم. وخليك صريح في نقط الضعف، ده بيبيّن إنك فاهم بجد. بالتوفيق يا جماعة! 🎓</div>
+</section>
+
+</body>
+</html>
